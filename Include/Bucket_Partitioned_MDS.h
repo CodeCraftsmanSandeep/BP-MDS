@@ -5,40 +5,51 @@
 #include <vector>
 #include <string>
 #include <cfloat>
+#include <cmath>
 #include <iostream>
 
 namespace Bucket_Partitioned_MDS
-{ 
+{
     class CVRP
     {
-        /*
-        * CVRP: Class for maintaining CVRP 
-        */
-        
-    private: 
+    private:
         capacity_t _capacity;
         int _size;
         std::vector <Point> node;
         std::string type;
-        const node_t _depot = 0; // depot is always 0
+        const node_t _depot = 0;
 
     public:
         CVRP(
             std::istream&);
         distance_t distance(
-            const node_t, 
+            const node_t,
             const node_t) const;
+
+        // No bounds checks; caller must pass valid indices.
+        distance_t distance_fast(
+            const node_t u,
+            const node_t v) const
+        {
+            if (u == v)
+            {
+                return 0.0;
+            }
+            const double dx = node[u].x - node[v].x;
+            const double dy = node[u].y - node[v].y;
+            return std::sqrt(dx * dx + dy * dy);
+        }
+
         const Point& operator[](
             const node_t) const;
         void print(
             std::ostream&) const;
-        // Getters
         capacity_t capacity() const;
         int size() const;
         node_t depot() const;
     };
 
-    class Solution 
+    class Solution
     {
     private:
         double time_for_solving;
@@ -50,8 +61,8 @@ namespace Bucket_Partitioned_MDS
             const CVRP& cvrp);
     public:
         Solution(
-            const double, 
-            const double, 
+            const double,
+            const double,
             const double,
             const std::vector <std::vector <node_t>>&);
         bool verify(
@@ -60,67 +71,95 @@ namespace Bucket_Partitioned_MDS
             std::ostream&) const;
     };
 
-    class Solver 
+    class Solver
     {
-        /*
-        * Solver: Bucket Partitioned MDS solver for solving CVRP
-        */
-
     private:
         const double alpha;
         const int rho;
+        const int topk;
+        // 0 = 2-opt only; 1 = + Or-opt/relocate/exchange/cross; 2 = + span 3-opt;
+        // 3 = + adjacent-bucket inter-route LS after assembly
+        const int ls;
 
         void get_bucket(
-            const CVRP&, 
-            const double, 
-            const double, 
+            const CVRP&,
+            const double,
+            const double,
             std::vector <node_t>&) const;
 
         void construct_mst(
-            const CVRP&, 
-            const std::vector <node_t>&, 
-            std::vector <std::vector <node_t>>&) const; 
+            const CVRP&,
+            const std::vector <node_t>&,
+            std::vector <std::vector <node_t>>&) const;
 
         distance_t get_route_distance(
-            const CVRP&, 
+            const CVRP&,
             const std::vector <node_t>&) const;
 
         void tsp_approx(
-            const CVRP&, 
-            std::vector <node_t>&, 
-            std::vector <node_t>&, 
+            const CVRP&,
+            std::vector <node_t>&,
+            std::vector <node_t>&,
             node_t) const;
 
         std::vector<std::vector<node_t>> process_tsp_approx(
-            const CVRP&, 
+            const CVRP&,
             const std::vector<std::vector<node_t>>&) const;
 
         void tsp_2OPT(
-            const CVRP&, 
+            const CVRP&,
             std::vector <node_t>&,
-            std::vector <node_t>&, 
+            std::vector <node_t>&,
             int) const;
-        
+
+        void tsp_or_opt(
+            const CVRP&,
+            std::vector <node_t>&) const;
+
+        void tsp_3opt(
+            const CVRP&,
+            std::vector <node_t>&) const;
+
+        void polish_route(
+            const CVRP&,
+            std::vector <node_t>&) const;
+
+        void inter_route_relocate(
+            const CVRP&,
+            std::vector <std::vector <node_t>>&) const;
+
+        void inter_route_exchange(
+            const CVRP&,
+            std::vector <std::vector <node_t>>&) const;
+
+        void inter_route_cross(
+            const CVRP&,
+            std::vector <std::vector <node_t>>&) const;
+
         std::vector<std::vector<node_t>> process_2OPT(
             const CVRP&,
             const std::vector<std::vector<node_t>>&) const;
-        
+
         void process_routes(
-            const CVRP&, 
-            std::vector <std::vector<int>>&, 
+            const CVRP&,
+            std::vector <std::vector<int>>&,
             distance_t&) const;
 
         void get_routes(
-            const CVRP&, 
-            const std::vector <std::vector <node_t>>&, 
-            const std::vector <node_t>&, 
-            std::vector <std::vector <node_t>>&, 
-            distance_t&) const;
+            const CVRP&,
+            const std::vector <std::vector <node_t>>&,
+            const std::vector <node_t>&,
+            std::vector <std::vector <node_t>>&,
+            distance_t&,
+            distance_t cost_bound,
+            unsigned seed) const;
 
     public:
         Solver(
-            const double, 
-            const int);
+            const double,
+            const int,
+            const int topk_ = 2,
+            const int ls_ = 0);
 
         Solution solve(
             const CVRP&) const;

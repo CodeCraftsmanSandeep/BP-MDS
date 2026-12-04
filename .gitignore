@@ -20,6 +20,7 @@ dist/
 build/
 *.egg
 **/.venv/
+**/.venv-modal/
 **/venv/
 **/env/
 **/ENV/
@@ -65,3 +66,13 @@ build/
 Inputs/CVRPLIB/
 Inputs/Synthetic/
 Inputs/FILO2/
+
+# Local working plan (never push)
+/plan.md
+
+# Modal experiment artifacts
+modal_exp/results/*.log
+modal_exp/__pycache__/
+
+# Local FILO2x clone (built on Modal from upstream)
+.filo2x-src/

@@ -9,16 +9,14 @@
 
 std::string Command_Line_Args::get_usage()
 {
-    /*
-    * get_usage: Helper function to get how to run the executable 
-    * @return: Returns string which contains usage information of the executable
-    */
-
     std::ostringstream usage;
 
     usage << "Allowed arguments:\n"
           << "  --alpha   : Angle to partition the 2-D plane\n"
           << "  --rho     : Number of different DFS orderings for exploitation\n"
+          << "  --topk    : DFS candidates to polish with 2-opt (default 2)\n"
+          << "  --ls      : Local search: 0=2-opt, 1=+Or-opt/relocate/exchange/cross, "
+             "2=+span-3-opt, 3=+adjacent-bucket LS (default 0)\n"
           << "  --input   : Input file path\n"
           << " --output   : Output file path\n\n"
 
@@ -26,10 +24,12 @@ std::string Command_Line_Args::get_usage()
           << "  alpha and rho\n\n"
 
           << "Optional arguments:\n"
-          << "  input and output\n\n"
+          << "  topk, ls, input and output\n\n"
 
           << "Acceptable usage examples:\n"
           << "  ./executable --alpha=<alpha> --rho=<rho>\n"
+          << "  ./executable --alpha=<alpha> --rho=<rho> --topk=<k>\n"
+          << "  ./executable --alpha=<alpha> --rho=<rho> --ls=2\n"
           << "  ./executable --alpha=<alpha> --rho=<rho> --output=<output>\n"
           << "  ./executable --alpha=<alpha> --rho=<rho> --input=<input>\n"
           << "  ./executable --alpha=<alpha> --rho=<rho> --input=<input> --output=<output>\n";
@@ -37,16 +37,8 @@ std::string Command_Line_Args::get_usage()
     return usage.str();
 }
 
-
 void Command_Line_Args::set_alpha(int argc, char** argv)
 {
-    /* 
-    * set_alpha: Helper function to get alpha from command line arguments and store it in data attribute
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
     bool alpha_passed = false;
 
     for(int i = 1; i < argc; i++)
@@ -77,13 +69,6 @@ void Command_Line_Args::set_alpha(int argc, char** argv)
 
 void Command_Line_Args::set_rho(int argc, char** argv)
 {
-    /* 
-    * set_rho: Helper function to get rho from command line arguments and store it in data attribute
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
     bool rho_passed = false;
 
     for(int i = 1; i < argc; i++)
@@ -114,15 +99,7 @@ void Command_Line_Args::set_rho(int argc, char** argv)
 
 void Command_Line_Args::set_input_stream(int argc, char** argv)
 {
-    /* 
-    * set_input_stream: Helper function to set up the input stream from command-line arguments, 
-                        defaults to std::cin if no input file is provided
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
-    input_stream = &std::cin; // Default value
+    input_stream = &std::cin;
     bool input_file_passed = false;
 
     for (int i = 1; i < argc; i++) 
@@ -148,15 +125,7 @@ void Command_Line_Args::set_input_stream(int argc, char** argv)
 
 void Command_Line_Args::set_output_stream(int argc, char** argv)
 {
-    /* 
-    * set_output_stream: Helper function to set up the output stream from command-line arguments, 
-                        defaults to std::cout if no output file is provided
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
-    output_stream = &std::cout; // Default value
+    output_stream = &std::cout;
     bool output_file_passed = false;
     for (int i = 1; i < argc; i++) 
     {
@@ -171,7 +140,6 @@ void Command_Line_Args::set_output_stream(int argc, char** argv)
             std::string filename = arg.substr(9);
             std::filesystem::path out_path(filename);
 
-            // create directories if needed
             if (out_path.has_parent_path()) 
             {
                 std::filesystem::create_directories(out_path.parent_path());
@@ -187,55 +155,99 @@ void Command_Line_Args::set_output_stream(int argc, char** argv)
     }
 }
 
+void Command_Line_Args::set_topk(int argc, char** argv)
+{
+    this->topk = 2;  // default: 127/127 time vs BP-MDS; raise for gap at cost of time
+    bool topk_passed = false;
+
+    for (int i = 1; i < argc; i++)
+    {
+        std::string arg = argv[i];
+        if (arg.rfind("--topk=", 0) == 0)
+        {
+            if (topk_passed)
+            {
+                HANDLE_ERROR("topk must be passed at most once\n" + this->get_usage(), true);
+            }
+            topk_passed = true;
+            this->topk = std::stoi(arg.substr(7));
+            if (this->topk <= 0)
+            {
+                HANDLE_ERROR("topk must be positive", true);
+            }
+        }
+    }
+}
+
+void Command_Line_Args::set_ls(int argc, char** argv)
+{
+    this->ls = 0;  // default: 2-opt only (matched R006–R010 time)
+    bool ls_passed = false;
+
+    for (int i = 1; i < argc; i++)
+    {
+        std::string arg = argv[i];
+        if (arg.rfind("--ls=", 0) == 0)
+        {
+            if (ls_passed)
+            {
+                HANDLE_ERROR("ls must be passed at most once\n" + this->get_usage(), true);
+            }
+            ls_passed = true;
+            this->ls = std::stoi(arg.substr(5));
+            if (this->ls < 0 || this->ls > 3)
+            {
+                HANDLE_ERROR("ls must be 0, 1, 2, or 3", true);
+            }
+        }
+    }
+}
+
 Command_Line_Args::Command_Line_Args(int argc, char** argv) 
 {
-    /* 
-    * Command_Line_Args: Constructor parses the command-line arguments and initializes the class members 
-    * @param argc: Number of command-line arguments
-    * @param argv: Array of command-line arguments 
-    */
-
-    // Parsing mandatory function parameters 
     this->set_alpha(argc, argv);
     this->set_rho(argc, argv);
+    this->set_topk(argc, argv);
+    this->set_ls(argc, argv);
 
-    // Parsing optional function parameters
     this->set_input_stream(argc, argv);
     this->set_output_stream(argc, argv);
 }
 
 std::istream& Command_Line_Args::input() const 
 { 
-    /*
-    * input: Function to access input stream
-    */
+    
 
     return *input_stream; 
 }
 
 std::ostream& Command_Line_Args::output() const
 { 
-    /*
-    * output: Function to access output stream
-    */
+    
 
     return *output_stream; 
 }
 
 double Command_Line_Args::get_alpha() const 
 { 
-    /*
-    * get_alpha: Function to get alpha value
-    */
+    
 
     return alpha; 
 }
 
 int Command_Line_Args::get_rho() const 
 { 
-    /*
-    * get_rho: Function to get rho value
-    */
+    
 
     return rho; 
+}
+
+int Command_Line_Args::get_topk() const
+{
+    return topk;
+}
+
+int Command_Line_Args::get_ls() const
+{
+    return ls;
 }
