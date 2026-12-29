@@ -1,6 +1,6 @@
-#include "Command_Line_Args.h"
-#include "Initializer.h" 
-#include "Bucket_Partitioned_MDS.h"
+#include "command_line_args.h"
+#include "initializer.h" 
+#include "bucket_partitioned_mds.h"
  
 int main(int argc, char* argv[]) 
 { 

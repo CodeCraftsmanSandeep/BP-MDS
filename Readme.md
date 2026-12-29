@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="Results/assets/2-d-partitions-refined.png" alt="Angular bucket partitions from the depot" width="920"/>
+  <img src="results/assets/2_d_partitions_refined.png" alt="Angular bucket partitions from the depot" width="920"/>
 </p>
 
 <p align="center">
@@ -20,8 +20,8 @@
   <a href="#bks-routes-at-a-glance">Routes</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#platforms">Platforms</a> ·
-  <a href="Inputs">310 instances</a> ·
-  <a href="Results">Results</a>
+  <a href="benchmarks">310 instances</a> ·
+  <a href="results">Results</a>
 </p>
 
 ---
@@ -39,7 +39,7 @@
 
 ## How it flows
 
-The code follows this pipeline end-to-end (`Src/Main.cpp` → `Lib/Bucket_Partitioned_MDS/`):
+The code follows this pipeline end-to-end (`src/main.cpp` → `lib/bucket_partitioned_mds/`):
 
 1. **`.vrp` instance** — load customers, demands, capacity  
 2. **Parse & init** — CLI args, OpenMP setup  
@@ -55,15 +55,15 @@ The code follows this pipeline end-to-end (`Src/Main.cpp` → `Lib/Bucket_Partit
 ## BKS routes at a glance (🌼 like pattern)
 
 <p align="center">
-  <img src="Results/BKSPlots/combined/BKS_Antwerp1_Antwerp2_combined.png" alt="Antwerp1 vs Antwerp2 BKS routes" width="920"/>
+  <img src="results/bks_plots/combined/BKS_Antwerp1_Antwerp2_combined.png" alt="Antwerp1 vs Antwerp2 BKS routes" width="920"/>
 </p>
 
-<p align="center"><sub>Antwerp — more under <code>Results/BKSPlots/</code></sub></p>
+<p align="center"><sub>Antwerp — more under <code>results/bks_plots/</code></sub></p>
 
 Regenerate figures:
 
 ```bash
-bash Scripts/BKSPlotsGenerator/run_bks_plots.sh --pdf --html
+bash scripts/bks_plots/run_bks_plots.sh --pdf --html
 ```
 
 ---
@@ -82,17 +82,17 @@ bash Scripts/BKSPlotsGenerator/run_bks_plots.sh --pdf --html
 
 ```bash
 # Build  (macOS: add CXX=g++-15)
-make                    # main solver → Bin/bucket-partitioned-MDS
-make bench-marking      # main + set / dfs / bfs / buckets variants
-make clean              # wipe Bin/
+make                    # main solver → build/bucket_partitioned_mds
+make bench_marking      # main + set / dfs / bfs / buckets variants
+make clean              # wipe build/
 
 # Solve the toy sample
-mkdir -p Results/Output/Sample
-./Bin/bucket-partitioned-MDS \
+mkdir -p results/output/Sample
+./build/bucket_partitioned_mds \
   --alpha=30 \
   --rho=100 \
-  --input=Inputs/Sample/toy.vrp \
-  --output=Results/Output/Sample/toy.sol
+  --input=benchmarks/sample/toy.vrp \
+  --output=results/output/sample/toy.sol
 ```
 
 | Flag | Role |
@@ -102,7 +102,7 @@ mkdir -p Results/Output/Sample
 | `--input` | Path to a `.vrp` file |
 | `--output` | Where to write the `.sol` |
 
-Full benchmark catalog (**310** instances: CVRPLIB · FILO2 · Synthetic) → [`Inputs/README.md`](Inputs/README.md)  
+Full benchmark catalog (**310** instances: CVRPLIB · FILO2 · Synthetic) → [`benchmarks/README.md`](benchmarks/README.md)  
 Large `.vrp` sets ship as **GitHub Release** zips (folders are gitignored).
 
 ---
@@ -111,22 +111,22 @@ Large `.vrp` sets ship as **GitHub Release** zips (folders are gitignored).
 
 ```text
 BP-MDS/
-├── Src/Main.cpp                 # CLI → solve → verify → print
-├── Include/ · Lib/              # Solver, CVRP I/O, utils, OpenMP init
-├── Inputs/                      # Sample + catalog (CSV / README)
-├── Results/
+├── src/main.cpp                 # CLI → solve → verify → print
+├── include/ · lib/              # Solver, CVRP I/O, utils, OpenMP init
+├── benchmarks/                      # Sample + catalog (CSV / README)
+├── results/
 │   ├── assets/                  # README figures (e.g. partitions)
-│   ├── BKSPlots/                # Route plots (combined / separated)
+│   ├── bks_plots/                # Route plots (combined / separated)
 │   ├── Output/                  # Solver .sol outputs
 │   ├── ExperimentalEvaluation/  # Experimental notes / extras
 │   └── README.md                # Per-instance costs & gaps
-├── Scripts/
-│   ├── BenchmarkingCode/        # Ablation solvers (set / dfs / bfs / buckets)
+├── scripts/
+│   ├── ablation/        # Ablation solvers (set / dfs / bfs / buckets)
 │   └── …                        # Plots & tooling
-└── Makefile                     # make · make bench-marking · make clean
+└── Makefile                     # make · make bench_marking · make clean
 ```
 
-Ablation binaries: `make bench-marking` (sources in `Scripts/BenchmarkingCode/`).
+Ablation binaries: `make bench_marking` (sources in `scripts/ablation/`).
 
 ---
 
@@ -134,10 +134,10 @@ Ablation binaries: `make bench-marking` (sources in `Scripts/BenchmarkingCode/`)
 
 | | |
 |:--|:--|
-| Instance index & BKS | [`Inputs/README.md`](Inputs/README.md) |
-| Per-instance results & gaps | [`Results/README.md`](Results/README.md) |
-| Route plot pipeline | [`Scripts/BKSPlotsGenerator/`](Scripts/BKSPlotsGenerator/) |
-| Sweep / scaling scripts | [`Scripts/`](Scripts/) |
+| Instance index & BKS | [`benchmarks/README.md`](benchmarks/README.md) |
+| Per-instance results & gaps | [`results/README.md`](results/README.md) |
+| Route plot pipeline | [`scripts/bks_plots/`](scripts/bks_plots/) |
+| Sweep / scaling scripts | [`scripts/`](scripts/) |
 
 ---
 

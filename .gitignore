@@ -1,6 +1,6 @@
 # Project outputs / build
-Outputs/
-Bin/
+outputs/
+build/
 temp_dir/
 *.o
 *.out
@@ -62,6 +62,6 @@ build/
 *.zip
 
 # Large inputs (hosted via Releases; keep local copies but don't commit)
-Inputs/CVRPLIB/
-Inputs/Synthetic/
-Inputs/FILO2/
+benchmarks/CVRPLIB/
+benchmarks/Synthetic/
+benchmarks/FILO2/

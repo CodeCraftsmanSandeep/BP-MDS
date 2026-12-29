@@ -28,7 +28,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir _site
-          cp -r Site/Slides/. _site/
+          cp -r website/. _site/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4

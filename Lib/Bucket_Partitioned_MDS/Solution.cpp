@@ -1,4 +1,4 @@
-#include "Bucket_Partitioned_MDS.h"
+#include "bucket_partitioned_mds.h"
 #include <vector>
 #include <cmath>
 
