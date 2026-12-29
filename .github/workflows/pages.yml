@@ -1,4 +1,4 @@
-name: Deploy Slides to GitHub Pages
+name: Deploy overview website to GitHub Pages
 
 on:
   push:

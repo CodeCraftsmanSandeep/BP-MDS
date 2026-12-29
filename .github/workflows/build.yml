@@ -1,0 +1,26 @@
+name: Build solver
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: make
+
+      - name: Solve toy sample
+        run: |
+          mkdir -p results/output/sample
+          ./build/bucket_partitioned_mds \
+            --alpha=30 \
+            --rho=100 \
+            --input=benchmarks/sample/toy.vrp \
+            --output=results/output/sample/toy.sol
+          grep -q "^Cost:" results/output/sample/toy.sol
