@@ -44,12 +44,12 @@ def plot_bucket_analysis():
     """Generates bucket size distribution and runtime correlation (1x3 grid)."""
     print("Running plot_bucket_analysis...")
     instances = ['Flanders1', 'Flanders2', 'Brussels1', 'Brussels2']
-    all_data = [pd.read_csv(f'./Bucket_metrics/{inst}.csv').assign(Instance=inst) 
-                for inst in instances if os.path.exists(f'./Bucket_metrics/{inst}.csv')]
+    all_data = [pd.read_csv(f'./bucket_metrics/{inst}.csv').assign(Instance=inst) 
+                for inst in instances if os.path.exists(f'./bucket_metrics/{inst}.csv')]
     
     df_all = pd.concat(all_data, ignore_index=True) if all_data else None
     if not all_data:
-        print("Warning: No bucket metric files found in ./Bucket_metrics/!")
+        print("Warning: No bucket metric files found in ./bucket_metrics/!")
 
     # --- KEEP YOUR ORIGINAL STYLE & FIGSIZE HERE ---
     grid_rc = {'axes.grid.axis': 'y', 'grid.linestyle': '--', 'grid.alpha': 0.6, 'grid.color': '#B0B0B0'}
@@ -98,7 +98,7 @@ def plot_bucket_analysis():
         axes[2].legend(title='', loc='upper left', frameon=True, framealpha=0.95, facecolor='white')
 
     plt.tight_layout()
-    out_pdf = './Plots/Bucket_Analysis.pdf'
+    out_pdf = './plots/Bucket_Analysis.pdf'
     plt.savefig(out_pdf, format='pdf', bbox_inches='tight')
     plt.close(fig)
     print(f"Saved {out_pdf}")
@@ -107,9 +107,9 @@ def plot_node_results():
     """Generates optimal alpha, execution time, and peak memory versus customer nodes subplots."""
     print("Running plot_node_results...")
     try:
-        df = pd.read_csv('outputs/Outputs.csv')
+        df = pd.read_csv('outputs/outputs.csv')
     except FileNotFoundError:
-        print("Warning: 'Outputs.csv' not found!")
+        print("Warning: 'outputs.csv' not found!")
         return
 
     cvrp_nodes = {
@@ -214,9 +214,9 @@ def plot_node_results():
                frameon=False, fontsize=12.5, title_fontsize=12.5, columnspacing=1.0, handletextpad=0.3)
 
     plt.tight_layout(pad=0.3, w_pad=1.0, rect=[0, 0, 1, 0.92])
-    plt.savefig('./Plots/node_Results.pdf', format='pdf', bbox_inches='tight')
+    plt.savefig('./plots/node_Results.pdf', format='pdf', bbox_inches='tight')
     plt.close(fig)
-    print("Saved ./Plots/node_Results.pdf")
+    print("Saved ./plots/node_Results.pdf")
 
 def plot_parMDS():
     """Generates Speedup, Memory Efficiency, and Gap Reduction vs ParMDS bar charts."""
@@ -263,7 +263,7 @@ def plot_parMDS():
     fig.legend(handles=legend_elements, loc='upper center', bbox_to_anchor=(0.5, 1.05), ncol=3, frameon=False, fontsize=14, columnspacing=2.0)
 
     plt.tight_layout(pad=0.5, w_pad=1.5, rect=[0, 0, 1, 0.95])
-    out_path = './Plots/parMDS.pdf'
+    out_path = './plots/parMDS.pdf'
     plt.savefig(out_path, format='pdf', bbox_inches='tight')
     plt.close(fig)
     print(f"Saved {out_path}")
@@ -342,12 +342,12 @@ def plot_ablation_analysis():
         axes[2].set_axisbelow(True)
 
     plt.tight_layout()
-    out_path = './Plots/Combined_Ablation_Analysis_Patterns.pdf'
+    out_path = './plots/Combined_Ablation_Analysis_Patterns.pdf'
     fig.savefig(out_path, bbox_inches='tight', dpi=600)
     plt.close(fig)
     print(f"Saved {out_path}")
 
-def plot_alpha_metrics(input_dir="outputs/XXL", output_dir="Plots/alpha"):
+def plot_alpha_metrics(input_dir="outputs/XXL", output_dir="plots/alpha"):
     """Iterates through instance outputs to generate alpha tuning plots."""
     print(f"Running plot_alpha_metrics for {input_dir}...")
     os.makedirs(output_dir, exist_ok=True)
@@ -406,25 +406,25 @@ def plot_parameter_sensitivity():
     """Generates cost gap vs rho, exec time vs rho, and speedup vs threads scaling charts."""
     print("Running plot_parameter_sensitivity...")
     bks_dict = {
-        'Outputs_Rho/L/Brussels1.csv': 501719.0, 'Outputs_Rho/L/Brussels2.csv': 345468.0,
-        'Outputs_Rho/L/Flanders1.csv': 7240118.0, 'Outputs_Rho/L/Flanders2.csv': 4373244.0
+        'outputs_rho/L/Brussels1.csv': 501719.0, 'outputs_rho/L/Brussels2.csv': 345468.0,
+        'outputs_rho/L/Flanders1.csv': 7240118.0, 'outputs_rho/L/Flanders2.csv': 4373244.0
     }
 
     time_files = [
-        'Outputs_Rho/S/Golden_12.csv', 'Outputs_Rho/M/Antwerp1.csv',
-        'Outputs_Rho/L/Brussels1.csv', 'Outputs_Rho/XL/XML100000_2173_01.csv',
-        'Outputs_Rho/XXXL/XML2000000_1173_01.csv'
+        'outputs_rho/S/Golden_12.csv', 'outputs_rho/M/Antwerp1.csv',
+        'outputs_rho/L/Brussels1.csv', 'outputs_rho/XL/XML100000_2173_01.csv',
+        'outputs_rho/XXXL/XML2000000_1173_01.csv'
     ]
 
     line_styles = {
-        'Outputs_Rho/S/Golden_12.csv': {'color': 'black', 'marker': 's', 'linestyle': '-', 'label': 'Golden12 (S)'},
-        'Outputs_Rho/M/Antwerp1.csv': {'color': 'red', 'marker': 'o', 'linestyle': '--', 'label': 'Antwerp1 (M)'},
-        'Outputs_Rho/L/Brussels1.csv': {'color': 'blue', 'marker': 'v', 'linestyle': '-', 'label': 'Brussels1 (L)'}, 
-        'Outputs_Rho/XL/XML100000_2173_01.csv': {'color': '#2ca02c', 'marker': '*', 'linestyle': '-', 'label': 'XML-100k (XL)'},
-        'Outputs_Rho/XXXL/XML2000000_1173_01.csv': {'color': '#9467bd', 'marker': 'd', 'linestyle': '-.', 'label': 'XML-2M (XXXL)'}, 
-        'Outputs_Rho/L/Brussels2.csv': {'color': 'red', 'marker': 'o', 'linestyle': '--', 'label': 'Brussels2 (L)'},
-        'Outputs_Rho/L/Flanders1.csv': {'color': 'black', 'marker': 's', 'linestyle': '-', 'label': 'Flanders1 (L)'}, 
-        'Outputs_Rho/L/Flanders2.csv': {'color': '#9467bd', 'marker': '*', 'linestyle': '-.', 'label': 'Flanders2 (L)'},   
+        'outputs_rho/S/Golden_12.csv': {'color': 'black', 'marker': 's', 'linestyle': '-', 'label': 'Golden12 (S)'},
+        'outputs_rho/M/Antwerp1.csv': {'color': 'red', 'marker': 'o', 'linestyle': '--', 'label': 'Antwerp1 (M)'},
+        'outputs_rho/L/Brussels1.csv': {'color': 'blue', 'marker': 'v', 'linestyle': '-', 'label': 'Brussels1 (L)'}, 
+        'outputs_rho/XL/XML100000_2173_01.csv': {'color': '#2ca02c', 'marker': '*', 'linestyle': '-', 'label': 'XML-100k (XL)'},
+        'outputs_rho/XXXL/XML2000000_1173_01.csv': {'color': '#9467bd', 'marker': 'd', 'linestyle': '-.', 'label': 'XML-2M (XXXL)'}, 
+        'outputs_rho/L/Brussels2.csv': {'color': 'red', 'marker': 'o', 'linestyle': '--', 'label': 'Brussels2 (L)'},
+        'outputs_rho/L/Flanders1.csv': {'color': 'black', 'marker': 's', 'linestyle': '-', 'label': 'Flanders1 (L)'}, 
+        'outputs_rho/L/Flanders2.csv': {'color': '#9467bd', 'marker': '*', 'linestyle': '-.', 'label': 'Flanders2 (L)'},   
     }
 
     scaling_instances = {
@@ -504,7 +504,7 @@ def plot_parameter_sensitivity():
     axes[2].legend(loc='upper left', ncol=2, fontsize=11, frameon=True, framealpha=0.8, columnspacing=0.5, borderpad=0.3, labelspacing=0.2, handletextpad=0.3)
 
     plt.tight_layout(pad=0.5, w_pad=1.0, h_pad=1.5)
-    out_path = './Plots/Parameter_sensitivity.pdf'
+    out_path = './plots/Parameter_sensitivity.pdf'
     plt.savefig(out_path, format='pdf', bbox_inches='tight')
     plt.close(fig)
     print(f"Generated {out_path}")
@@ -565,7 +565,7 @@ def plot_time_characteristics():
 
     plt.tight_layout(w_pad=0.3, rect=[0, 0, 1, 0.90])
     plt.subplots_adjust(wspace=0.2, top=0.77)
-    out_path = './Plots/time_plot.pdf'
+    out_path = './plots/time_plot.pdf'
     plt.savefig(out_path, format='pdf', bbox_inches='tight')
     plt.close(fig)
     print(f"Generated {out_path}")
@@ -583,7 +583,7 @@ if __name__ == "__main__":
     plot_node_results()
     plot_parMDS()
     plot_ablation_analysis()
-    plot_alpha_metrics(input_dir="outputs/XXL", output_dir="Plots/alpha")
+    plot_alpha_metrics(input_dir="outputs/XXL", output_dir="plots/alpha")
     plot_parameter_sensitivity()
     plot_time_characteristics()
     

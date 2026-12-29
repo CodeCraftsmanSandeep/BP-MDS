@@ -3,7 +3,7 @@ import csv
 import glob
 
 # --- Configuration ---
-outputs_dir = "Outputs"
+outputs_dir = "outputs"
 sub_directories = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"]
 header_fields = ["input", "alpha", "rho", "time(sec)", "max_memory_diff(MB)", "cost"]
 
@@ -103,7 +103,7 @@ def combine_final_output(base_dir, sizes):
     final Outputs.csv, sorted by 'input' name.
     """
     print("\n--- Starting Level 2 Aggregation (Final 'Outputs.csv') ---")
-    final_output_path = os.path.join(base_dir, "Outputs.csv")
+    final_output_path = os.path.join(base_dir, "outputs.csv")
     all_final_rows = []
     
     # Iterate through the expected summary files

@@ -1,4 +1,6 @@
-GEN="../../../instance_generation/generator.py"
+# Resolve generator from this script so the path stays valid after the repo layout change.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+GEN="${SCRIPT_DIR}/generator.py"
 
 # # XS
 # mkdir -p benchmarks/XS/Synthetic

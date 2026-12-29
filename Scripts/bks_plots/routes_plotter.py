@@ -30,11 +30,31 @@ def parse_vrp(filepath):
     return coords, depot_id
 
 
+def find_sol(vrp_path):
+    """Find a matching .sol next to the .vrp, then under results/output/."""
+    sibling = os.path.splitext(vrp_path)[0] + '.sol'
+    if os.path.exists(sibling):
+        return sibling
+
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    benchmarks_root = os.path.join(repo_root, 'benchmarks')
+    try:
+        rel = os.path.relpath(os.path.abspath(vrp_path), benchmarks_root)
+    except ValueError:
+        return sibling
+    if rel.startswith('..'):
+        return sibling
+    fallback = os.path.join(repo_root, 'results', 'output', os.path.splitext(rel)[0] + '.sol')
+    if os.path.exists(fallback):
+        return fallback
+    return sibling
+
+
 def parse_sol(filepath):
     routes = []
     cost = None
     route_pat = re.compile(r"Route #\d+:\s*(.*)")
-    cost_pat = re.compile(r"Cost\s+(\d+(?:\.\d+)?)")
+    cost_pat = re.compile(r"Cost:?\s+(\d+(?:\.\d+)?)")
     with open(filepath) as f:
         for line in f:
             line = line.strip()
@@ -473,7 +493,7 @@ def plot_interactive_html(coords, routes, depot_id, input_name, cost, output_pat
         'hoverClosestCartesian', 'hoverCompareCartesian',
         'toggleSpikelines'
       ],
-      toImageButtonOptions: {{ format: 'png', filename: 'BKS_{display_name}_routes' }}
+      toImageButtonOptions: {{ format: 'png', filename: 'bks_{display_name}_routes' }}
     }};
 
     Plotly.newPlot('plot', payload.data, payload.layout, config).then(() => {{
@@ -616,7 +636,7 @@ def main():
             if not file.lower().endswith('.vrp'):
                 continue
             vrp_path = os.path.join(root, file)
-            sol_path = os.path.splitext(vrp_path)[0] + '.sol'
+            sol_path = find_sol(vrp_path)
             rel = os.path.relpath(vrp_path, input_dir)
             base = os.path.splitext(rel)[0]
             rel_dir = os.path.dirname(rel) or '.'
@@ -676,7 +696,7 @@ def main():
                 os.path.join(output_dir, rel_subdir) if rel_subdir else output_dir
             )
             os.makedirs(out_subdir, exist_ok=True)
-            out_base = os.path.join(out_subdir, f'BKS_{stem}_routes')
+            out_base = os.path.join(out_subdir, f'bks_{stem}_routes')
             plot_static(
                 coords, routes, depot_id, out_base, cost,
                 show_legend=args.legend,
@@ -685,7 +705,7 @@ def main():
 
             wrote_html = False
             if args.html:
-                out_html = os.path.join(out_subdir, f'BKS_{stem}_routes.html')
+                out_html = os.path.join(out_subdir, f'bks_{stem}_routes.html')
                 plot_interactive_html(
                     coords, routes, depot_id, file, cost, out_html,
                     show_legend=args.legend,
