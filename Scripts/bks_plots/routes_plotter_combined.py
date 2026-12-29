@@ -16,7 +16,7 @@ import argparse
 
 # Reuse parsers / cost formatting / style helpers from RoutesPlotter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from RoutesPlotter import parse_vrp, parse_sol, _fmt_cost  # noqa: E402
+from routes_plotter import parse_vrp, parse_sol, find_sol, _fmt_cost  # noqa: E402
 
 
 # (left_name, right_name) — stem without extension
@@ -67,7 +67,7 @@ def _find_instance(input_dir, stem):
         for f in files:
             if f == stem + '.vrp' or f == stem + '.VRP':
                 vrp = os.path.join(root, f)
-                sol = os.path.splitext(vrp)[0] + '.sol'
+                sol = find_sol(vrp)
                 return vrp, sol
     return None, None
 
@@ -367,7 +367,7 @@ def main():
             n_skip += 1
             continue
 
-        pair_stem = f'BKS_{left_name}_{right_name}_combined'
+        pair_stem = f'bks_{left_name}_{right_name}_combined'
         out_base = os.path.join(output_dir, pair_stem)
         plot_pair(left, right, out_base, formats=tuple(formats))
         tags = ' '.join(e.lstrip('.').upper() for e in formats)

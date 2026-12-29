@@ -5,6 +5,9 @@ import sys
 import csv
 import itertools
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PARSER = os.path.join(SCRIPT_DIR, "bks_plots", "output_parser.py")
+
 def parse_arg_list(arg_str):
     """
     Parse a string of the form "{a,b,c}" or "a,b,c" into a Python list.
@@ -61,10 +64,9 @@ def find_and_process(input_dir, exe_path, output_dir, param_lists):
                 os.makedirs(out_subdir, exist_ok=True)
 
                 sol_file = os.path.join(out_subdir, f"{base_name}.exe_sol")
-                cmd = [exe_path, vrp_path] + named_args
+                cmd = [exe_path, f"--input={vrp_path}", f"--output={sol_file}"] + named_args
                 try:
-                    with open(sol_file, 'w') as solf:
-                        subprocess.run(cmd, stdout=solf, check=True)
+                    subprocess.run(cmd, check=True)
                     print(f"Solved {vrp_path} with args {named_args} -> {sol_file}")
                 except subprocess.CalledProcessError as e:
                     print(f"Error on {vrp_path} with args {named_args}: {e}", file=sys.stderr)
@@ -73,7 +75,7 @@ def find_and_process(input_dir, exe_path, output_dir, param_lists):
                 # Parse solver output
                 try:
                     subprocess.run([
-                        sys.executable, 'output_parser.py',
+                        sys.executable, PARSER,
                         '--vrp_file', vrp_path,
                         '--exe_out', sol_file
                     ], check=True)

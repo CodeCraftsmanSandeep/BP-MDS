@@ -23,12 +23,12 @@ def compile_binaries():
 # ==============================================================================
 def step0_fast_track():
     print("\n" + "="*60)
-    print(">>> EXECUTING FAST TRACK: Recalibrating Time & Mem from Old_Outputs.csv")
+    print(">>> EXECUTING FAST TRACK: Recalibrating Time & Mem from outputs/outputs.csv")
     print("="*60)
 
-    OLD_CSV = "Old_Outputs.csv" 
-    NEW_CSV = "outputs/Outputs.csv"
-    INPUTS_DIR = "Inputs-all"  
+    OLD_CSV = "outputs/outputs.csv"
+    NEW_CSV = "outputs/outputs.csv"
+    INPUTS_DIR = "benchmarks"  
     EXECUTABLE = "./build/bucket_partitioned_mds"
     NUM_EXECUTIONS = 5 
 
@@ -129,18 +129,18 @@ def step0_fast_track():
     print(f"\nFast track complete! Fresh Aqua metrics saved to '{NEW_CSV}'")
 
 # ==============================================================================
-# STEP 1: script.py (Run across various values of alpha and save reults in Outputs directory)
+# STEP 1: alpha_rho_sweep.py (Run across various values of alpha and save reults in Outputs directory)
 # ==============================================================================
 def step1_script():
     print("\n" + "="*60)
-    print(">>> EXECUTING STEP 1: Parameter Sweeping (script.py)")
+    print(">>> EXECUTING STEP 1: Parameter Sweeping (alpha_rho_sweep.py)")
     print("="*60)
 
     num_executions = 5
     rho_values = [10000]
 
-    inputs_dir      = "Inputs"
-    output_base_dir = "Outputs"
+    inputs_dir      = "benchmarks"
+    output_base_dir = "outputs"
     binary_path     = "./build/bucket_partitioned_mds"
 
     # Size categories
@@ -151,45 +151,51 @@ def step1_script():
     os.makedirs(output_base_dir, exist_ok=True)
 
     for root, _, files in os.walk(inputs_dir):
-        # Skip root folder "Inputs"
+        # Skip root folder "benchmarks"
         if root == inputs_dir:
             continue
 
-        # Detect first folder after benchmarks/
-        relative = os.path.relpath(root, inputs_dir)
-        first_folder = relative.split(os.sep)[0]
+        catalog = {}
+        catalog_path = os.path.join(inputs_dir, "instances.csv")
+        if os.path.isfile(catalog_path):
+            with open(catalog_path, newline="") as catalog_file:
+                for row in csv.DictReader(catalog_file):
+                    catalog[os.path.basename(row["Path"].strip())] = row["Size"].strip()
 
-        # Determine alpha range
-        if first_folder == "XS":
-            alpha_values = list(range(1, 360 + 1))
-        elif first_folder == "S":
-            alpha_values = list(range(1, 360 + 1))
-        elif first_folder == "M":
-            alpha_values = list(range(1, 180 + 1))
-        elif first_folder == "L":
-            # 0.5 to 60.0 in 0.5 steps
-            alpha_values = [x * 0.5 for x in range(1, 121)]
-        elif first_folder == "XL":
-            alpha_values = list(range(1, 60 + 1))
-        elif first_folder == "XXL":
-            # 0.1 to 2.0 in 0.1 steps, then integers 3 to 15
-            float_alphas = [round(x * 0.1, 2) for x in range(1, 21)]
-            alpha_values = float_alphas + list(range(3, 16))
-        elif first_folder == "XXXL":
-            # 0.1 to 1.0 in 0.1 steps, then integers 2 to 10
-            float_alphas = [round(x * 0.1, 2) for x in range(1, 11)]
-            alpha_values = float_alphas + list(range(2, 11))
-        else:
-            continue
-        
         for file in files:
+            if not file.endswith(".vrp") or file not in catalog:
+                continue
+            first_folder = catalog[file]
+
+            # Determine alpha range from the catalog size class
+            if first_folder == "XS":
+                alpha_values = list(range(1, 360 + 1))
+            elif first_folder == "S":
+                alpha_values = list(range(1, 360 + 1))
+            elif first_folder == "M":
+                alpha_values = list(range(1, 180 + 1))
+            elif first_folder == "L":
+                # 0.5 to 60.0 in 0.5 steps
+                alpha_values = [x * 0.5 for x in range(1, 121)]
+            elif first_folder == "XL":
+                alpha_values = list(range(1, 60 + 1))
+            elif first_folder == "XXL":
+                # 0.1 to 2.0 in 0.1 steps, then integers 3 to 15
+                float_alphas = [round(x * 0.1, 2) for x in range(1, 21)]
+                alpha_values = float_alphas + list(range(3, 16))
+            elif first_folder == "XXXL":
+                # 0.1 to 1.0 in 0.1 steps, then integers 2 to 10
+                float_alphas = [round(x * 0.1, 2) for x in range(1, 11)]
+                alpha_values = float_alphas + list(range(2, 11))
+            else:
+                continue
+
             input_path    = os.path.join(root, file)
-            relative_path = os.path.relpath(root, inputs_dir)
-            output_subdir = os.path.join(output_base_dir, relative_path)
+            file_base = os.path.splitext(file)[0]
+            output_subdir = os.path.join(output_base_dir, first_folder, file_base)
 
             os.makedirs(output_subdir, exist_ok=True)
 
-            file_base = os.path.splitext(file)[0]
             csv_path  = os.path.join(output_subdir, file_base + ".csv")
 
             if os.path.exists(csv_path):
@@ -251,14 +257,14 @@ def step1_script():
             print(f"✔ CSV created: {csv_path}")
 
 # ==============================================================================
-# STEP 2: take_min_cost.py (Aggregate best alpha value for each input and create outputs/Outputs.csv)
+# STEP 2: aggregate_min_cost.py (Aggregate best alpha value for each input and create outputs/outputs.csv)
 # ==============================================================================
 def step2_take_min_cost():
     print("\n" + "="*60)
-    print(">>> EXECUTING STEP 2: Aggregating Best Alphas (take_min_cost.py)")
+    print(">>> EXECUTING STEP 2: Aggregating Best Alphas (aggregate_min_cost.py)")
     print("="*60)
 
-    outputs_dir = "Outputs"
+    outputs_dir = "outputs"
     sub_directories = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"]
     header_fields = ["input", "alpha", "rho", "time(sec)", "max_memory_diff(MB)", "cost"]
 
@@ -325,7 +331,7 @@ def step2_take_min_cost():
 
     def combine_final_output(base_dir, sizes):
         print("\n--- Starting Level 2 Aggregation (Final 'Outputs.csv') ---")
-        final_output_path = os.path.join(base_dir, "Outputs.csv")
+        final_output_path = os.path.join(base_dir, "outputs.csv")
         all_final_rows = []
         
         for size_dir_name in sizes:
@@ -393,9 +399,9 @@ def step3_rho_test():
     print("="*60)
 
     EXECUTABLE = "./build/bucket_partitioned_mds"  
-    INPUTS_DIR = "Inputs"
-    OUTPUTS_BASE_DIR = "Outputs_Rho"
-    REFERENCE_CSV = "outputs/Outputs.csv"  
+    INPUTS_DIR = "benchmarks"
+    OUTPUTS_BASE_DIR = "outputs_rho"
+    REFERENCE_CSV = "outputs/outputs.csv"  
     NUM_EXECUTIONS = 5 
 
     RHO_VALUES = [1, 10, 100, 1000, 10000, 100000, 1000000]
@@ -556,9 +562,9 @@ def step4_benchmark():
     print(">>> EXECUTING STEP 4: Algorithm Variant Benchmarking (benchmark.py)")
     print("="*60)
 
-    BIN_DIR = "./Bin"
-    INPUTS_DIR = "Inputs"
-    REFERENCE_CSV = "outputs/Outputs.csv"
+    BIN_DIR = "./build"
+    INPUTS_DIR = "benchmarks"
+    REFERENCE_CSV = "outputs/outputs.csv"
     RHO_VALUE = 5000  
     NUM_EXECUTIONS = 5  
 
@@ -698,9 +704,9 @@ def step5_threads():
     print(">>> EXECUTING STEP 5: OpenMP Scaling Benchmark (threads.py)")
     print("="*60)
 
-    INPUTS_DIR = "Inputs"
-    OUTPUTS_CSV = "outputs/Outputs.csv"
-    SCALING_OUT_DIR = "Scaling_Outputs"
+    INPUTS_DIR = "benchmarks"
+    OUTPUTS_CSV = "outputs/outputs.csv"
+    SCALING_OUT_DIR = "scaling_outputs"
     EXECUTABLE = "./build/bucket_partitioned_mds"
     RUNS_PER_THREAD = 5  
     THREAD_COUNTS = [1, 2, 4, 8, 16, 32, 40]
@@ -850,15 +856,15 @@ def step6_bucket_metrics():
     print("="*60)
 
     EXECUTABLE = "./build/bucket_partitioned_mds_buckets"
-    OUTPUT_DIR = "Bucket_metrics"
-    REFERENCE_CSV = "outputs/Outputs.csv"
-    INPUTS_DIR = "Inputs-all"
-    
+    OUTPUT_DIR = "bucket_metrics"
+    REFERENCE_CSV = "outputs/outputs.csv"
+    INPUTS_DIR = "benchmarks"
+
     TARGET_INSTANCES = [
-        'Inputs-all/L/Flanders/Flanders1',
-        'Inputs-all/L/Flanders/Flanders2',
-        'Inputs-all/L/Brussels/Brussels1',
-        'Inputs-all/L/Brussels/Brussels2'
+        'benchmarks/CVRPLIB/AGS/Flanders1',
+        'benchmarks/CVRPLIB/AGS/Flanders2',
+        'benchmarks/CVRPLIB/AGS/Brussels1',
+        'benchmarks/CVRPLIB/AGS/Brussels2'
     ]
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -926,14 +932,14 @@ def step6_bucket_metrics():
 # ==============================================================================
 def step7_bfs_benchmarking():
     print("\n" + "="*60)
-    print(">>> EXECUTING STEP 7: BFS Benchmarking (from Old_Outputs.csv)")
+    print(">>> EXECUTING STEP 7: BFS Benchmarking (from outputs/outputs.csv)")
     print("="*60)
 
-    OLD_CSV = "Old_Outputs.csv"
-    OUTPUT_DIR = "Outputs_BFS"
-    NEW_CSV = os.path.join(OUTPUT_DIR, "BFS_Outputs.csv")
-    INPUTS_DIR = "Inputs-all"
-    EXECUTABLE = "./build/bucket_partitioned_mds_buckets-bfs"
+    OLD_CSV = "outputs/outputs.csv"
+    OUTPUT_DIR = "outputs_bfs"
+    NEW_CSV = os.path.join(OUTPUT_DIR, "bfs_outputs.csv")
+    INPUTS_DIR = "benchmarks"
+    EXECUTABLE = "./build/bucket_partitioned_mds_buckets_bfs"
     NUM_EXECUTIONS = 5
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -1030,8 +1036,8 @@ def step8_generate_bfs_gaps():
     print(">>> EXECUTING STEP 8: Generating BFS_Gaps.csv")
     print("="*60)
 
-    DFS_CSV = "outputs/Outputs.csv"          # Standard DFS outputs
-    BFS_CSV = "Outputs_BFS/BFS_Outputs.csv"  # Generated in Step 7
+    DFS_CSV = "outputs/outputs.csv"          # Standard DFS outputs
+    BFS_CSV = "outputs_bfs/bfs_outputs.csv"  # Generated in Step 7
     OUT_CSV = "BFS_Gaps.csv"
     
     # Target instances and their Best Known Solutions (BKS)
