@@ -7,48 +7,48 @@ Helper scripts for inputs, benchmarks, and BKS route plots.
 From the **repo root**:
 
 ```bash
-bash Scripts/BKSPlotsGenerator/run_bks_plots.sh --pdf --html
+bash scripts/bks_plots/run_bks_plots.sh --pdf --html
 ```
 
 Creates/activates `.venv`, installs deps, runs both plotters, then deactivates.
 
 | Output | Contents |
 |:-------|:---------|
-| `Results/BKSPlots/separated/` | Individual plots for all of `Inputs/` (mirrored layout) |
-| `Results/BKSPlots/combined/` | Side-by-side AGS pair plots |
+| `results/bks_plots/separated/` | Individual plots for all of `benchmarks/` (mirrored layout) |
+| `results/bks_plots/combined/` | Side-by-side AGS pair plots |
 
-PNG only: `bash Scripts/BKSPlotsGenerator/run_bks_plots.sh`  
+PNG only: `bash scripts/bks_plots/run_bks_plots.sh`  
 `--html` → separated only; `--pdf` → both.
 
 ### Manual plotters
 
 ```bash
-python Scripts/BKSPlotsGenerator/RoutesPlotter.py \
-  Inputs Results/BKSPlots/separated --pdf --html
+python scripts/bks_plots/routes_plotter.py \
+  Inputs results/bks_plots/separated --pdf --html
 
-python Scripts/BKSPlotsGenerator/RoutesPlotterCombined.py \
-  Inputs/CVRPLIB/AGS Results/BKSPlots/combined --pdf
+python scripts/bks_plots/routes_plotter_combined.py \
+  benchmarks/CVRPLIB/AGS results/bks_plots/combined --pdf
 ```
 
-## OutputParser.py
+## output_parser.py
 
 ```bash
-python Scripts/BKSPlotsGenerator/OutputParser.py --vrp_file path.vrp --exe_out path.exe_sol
+python scripts/bks_plots/output_parser.py --vrp_file path.vrp --exe_out path.exe_sol
 ```
 
-## BatchSolver.py
+## batch_solve.py
 
 ```bash
-python Scripts/BKSPlotsGenerator/BatchSolver.py \
+python scripts/bks_plots/batch_solve.py \
   --input_dir path_to_vrps \
   --exe path_to_solver \
   --output_dir path_to_output
 ```
 
-## ParamBatchSolver.py
+## Parambatch_solve.py
 
 ```bash
-python Scripts/BKSPlotsGenerator/ParamBatchSolver.py \
+python scripts/bks_plots/Parambatch_solve.py \
   --input_dir path_to_vrps \
   --exe path_to_solver \
   --output_dir path_to_output \
@@ -57,5 +57,5 @@ python Scripts/BKSPlotsGenerator/ParamBatchSolver.py \
 
 ## More
 
-- Instance generation: [`Inputs-generation/`](Inputs-generation/)
-- Instance catalog: [`../Inputs/README.md`](../Inputs/README.md)
+- Instance generation: [`instance_generation/`](instance_generation/)
+- Instance catalog: [`../benchmarks/README.md`](../benchmarks/README.md)
