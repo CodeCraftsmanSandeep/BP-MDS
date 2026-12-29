@@ -9,8 +9,8 @@
 namespace Bucket_Partitioned_MDS
 {
     void Solver::create_buckets(
-        const CVRP& cvrp, 
-        std::vector <std::vector <node_t>>& buckets) const 
+        const CVRP& cvrp,
+        std::vector <std::vector <node_t>>& buckets) const
     {
         const int num_buckets = buckets.size();
         const int N = cvrp.size();
@@ -25,13 +25,13 @@ namespace Bucket_Partitioned_MDS
             return;
         }
 
-        std::vector<Unit_Vector_2D> seperating_vectors(num_buckets + 1);
-        Unit_Vector_2D xaxis(1, 0); 
-        seperating_vectors[0] = seperating_vectors[num_buckets] = xaxis;
+        std::vector<Unit_Vector_2D> separating_vectors(num_buckets + 1);
+        Unit_Vector_2D xaxis(1, 0);
+        separating_vectors[0] = separating_vectors[num_buckets] = xaxis;
         for(int i = 1; i < num_buckets; i++)
         {
             // Create a vector by rotating x-axis by i * alpha degrees
-            seperating_vectors[i] = Unit_Vector_2D(xaxis, i * alpha);
+            separating_vectors[i] = Unit_Vector_2D(xaxis, i * alpha);
         }
 
         // Depot goes into all buckets
@@ -39,7 +39,7 @@ namespace Bucket_Partitioned_MDS
         node_t u = depot;
         for(int i = 0; i < num_buckets; i++)
         {
-            buckets[i].push_back(u); 
+            buckets[i].push_back(u);
         }
 
         // Assigning bucket to each vertex
@@ -48,7 +48,7 @@ namespace Bucket_Partitioned_MDS
             Unit_Vector_2D vec(cvrp[depot], cvrp[u]);
             for(int i = 0; i < num_buckets; i++)
             {
-                if(vec.is_in_between(seperating_vectors[i], seperating_vectors[i + 1]))
+                if(vec.is_in_between(separating_vectors[i], separating_vectors[i + 1]))
                 {
                     // Pushing node u in the bucket i
                     buckets[i].push_back(u);
@@ -61,17 +61,17 @@ namespace Bucket_Partitioned_MDS
     }
 
     void Solver::get_bucket(
-        const CVRP&             cvrp, 
-        const double            start_angle, 
-        const double            end_angle, 
+        const CVRP&             cvrp,
+        const double            start_angle,
+        const double            end_angle,
         std::vector <node_t>&   bucket) const
     {
         /*
-        * get_bucket: Stores all the customers present in [start_angle, end_angle) region in bucket along with depot 
+        * get_bucket: Stores all the customers present in [start_angle, end_angle) region in bucket along with depot
         * @param start_angle: Angle made with positive x axis to start, in anti clock wise direction
         * @param end_angle: Angle made with positive x axis to end, in anti clock wise direction
         * @param bucket: Bucket to store the customers which lie in [start_angle, end_angle) region along with depot
-        * @return : Returns nothing
+        * Writes results into the output arguments.
         */
 
         // Get size and depot of CVRP
@@ -79,20 +79,20 @@ namespace Bucket_Partitioned_MDS
         const node_t depot = cvrp.depot();
 
         // Depot is present in every bucket
-        bucket.push_back(depot); 
+        bucket.push_back(depot);
 
-        // Finding partition vectors 
-        Unit_Vector_2D xaxis(1, 0);        
+        // Finding partition vectors
+        Unit_Vector_2D xaxis(1, 0);
         Unit_Vector_2D start_vector(xaxis, start_angle); // rotating xaxis by start_angle in anti clock wise direction
         Unit_Vector_2D end_vector(xaxis, end_angle); // rotating xaxis by end_angle in anti clock wise direction
 
         // Pushing all customers in [start_angle, end_angle) region into bucket
-        for(node_t u = 1; u < N; u++)  
+        for(node_t u = 1; u < N; u++)
         {
-            Unit_Vector_2D vec(cvrp[depot], cvrp[u]); // creating vector depot->u 
-            if(vec.is_in_between(start_vector, end_vector)) // check if vec is in [stat_vector, end_vector) region
+            Unit_Vector_2D vec(cvrp[depot], cvrp[u]); // creating vector depot->u
+            if(vec.is_in_between(start_vector, end_vector)) // check if vec is in [start_vector, end_vector) region
             {
-                bucket.push_back(u); // push into bucket if present 
+                bucket.push_back(u); // push into bucket if present
             }
         }
 
@@ -109,7 +109,7 @@ namespace Bucket_Partitioned_MDS
         * @param cvrp: CVRP instance which is currently considered to solve
         * @param bucket: Nodes in bucket on which MST is to be constructed
         * @param adj: Adjacency list of MST
-        * @return: Returns nothing
+        * Writes results into the output arguments.
         */
 
         // Create min heap
@@ -120,33 +120,33 @@ namespace Bucket_Partitioned_MDS
         const node_t depot = 0;
         const node_t depot_index = 0;
         node_t u = depot;
-        node_t u_index = depot_index;             
-        min_heap.DecreaseKey(Min_Heap_Node(-1, depot_index, 0));    
-        Min_Heap_Node min_node = min_heap.pop(); 
+        node_t u_index = depot_index;
+        min_heap.DecreaseKey(Min_Heap_Node(-1, depot_index, 0));
+        Min_Heap_Node min_node = min_heap.pop();
         node_t v;
         node_t v_index;
-        for(v_index = 1; v_index < num_nodes; v_index++) 
+        for(v_index = 1; v_index < num_nodes; v_index++)
         {
-            min_heap.DecreaseKey(Min_Heap_Node(u_index, v_index, cvrp.distance(bucket[u_index], bucket[v_index]))); 
+            min_heap.DecreaseKey(Min_Heap_Node(u_index, v_index, cvrp.distance(bucket[u_index], bucket[v_index])));
         }
 
-        // Adding edges to MST 
-        while(!min_heap.empty()) 
-        { 
-            // Get the minimum weight edge 
+        // Adding edges to MST
+        while(!min_heap.empty())
+        {
+            // Get the minimum weight edge
             min_node = min_heap.pop();
             u_index = min_node.u; // Index of the node in the bucket
             v_index = min_node.v; // Index of the neighbour of bucket[u_index]
 
             // Add the edge to the graph (v_index is added to MST)
-            adj[u_index].push_back(v_index);                                
-            adj[v_index].push_back(u_index);       
+            adj[u_index].push_back(v_index);
+            adj[v_index].push_back(u_index);
 
-            // Get the corresponding vertex in entire CVRP space                                      
-            v = bucket[v_index];                                                       
+            // Get the corresponding vertex in entire CVRP space
+            v = bucket[v_index];
 
-            // Loop over all neighbours of v_index 
-            for(node_t w_index = 0; w_index < num_nodes; w_index++) 
+            // Loop over all neighbours of v_index
+            for(node_t w_index = 0; w_index < num_nodes; w_index++)
             {
                 node_t w = bucket[w_index];
                 min_heap.DecreaseKey(Min_Heap_Node(v_index, w_index, cvrp.distance(v, w)));
@@ -162,8 +162,8 @@ namespace Bucket_Partitioned_MDS
     {
         /*
         * get_route_distance: Helper function to calculate the cost
-        * @param cvrp: CVRP instance 
-        * @param route: Route 
+        * @param cvrp: CVRP instance
+        * @param route: Route
         * @return: Returns distance a vehicle need to travel to cover the route
         */
 
@@ -181,18 +181,18 @@ namespace Bucket_Partitioned_MDS
     }
 
     void Solver::tsp_approx(
-        const CVRP&             cvrp, 
-        std::vector<node_t>&    cities, 
-        std::vector<node_t>&    tour, 
-        const int               ncities) const 
+        const CVRP&             cvrp,
+        std::vector<node_t>&    cities,
+        std::vector<node_t>&    tour,
+        const int               ncities) const
     {
         /*
         * tsp_approx: Travelling Salesman Problem (TSP) approximation
-        * @param cvrp: CVRP instance 
+        * @param cvrp: CVRP instance
         * @param cities: Cities in TSP
         * @param tour: Tour
         * @param ncities: Number of cities
-        * @return: Returns nothing
+        * Writes results into the output arguments.
         */
 
         node_t i, j;
@@ -203,19 +203,19 @@ namespace Bucket_Partitioned_MDS
         tour[0] = cities.back();
 
 
-        for (i = 1; i < ncities; i++) 
+        for (i = 1; i < ncities; i++)
         {
             distance_t ThisX = cvrp[tour[i - 1]].x;
             distance_t ThisY = cvrp[tour[i - 1]].y;
             CloseDist = DBL_MAX;
 
-            for (j = ncities - 1;; j--) 
+            for (j = ncities - 1;; j--)
             {
                 distance_t ThisDist = (cvrp[tour[j]].x - ThisX) * (cvrp[tour[j]].x - ThisX);
-                if (ThisDist <= CloseDist) 
+                if (ThisDist <= CloseDist)
                 {
                     ThisDist += (cvrp[tour[j]].y - ThisY) * (cvrp[tour[j]].y - ThisY);
-                    if (ThisDist <= CloseDist) 
+                    if (ThisDist <= CloseDist)
                     {
                         if (j < i)
                         {
@@ -237,8 +237,8 @@ namespace Bucket_Partitioned_MDS
     }
 
     std::vector<std::vector<node_t>> Solver::process_tsp_approx(
-        const CVRP&                             cvrp, 
-        const std::vector<std::vector<node_t>>& sol_routes) const 
+        const CVRP&                             cvrp,
+        const std::vector<std::vector<node_t>>& sol_routes) const
     {
         std::vector<std::vector<node_t>> modifiedRoutes;
         const int num_routes = sol_routes.size();
@@ -249,43 +249,43 @@ namespace Bucket_Partitioned_MDS
             // Processing solRoutes[i]
             int sz = sol_routes[i].size();
             std::vector<node_t> cities = sol_routes[i];
-            cities.push_back(cvrp.depot()); 
+            cities.push_back(cvrp.depot());
             std::vector<node_t> tour(sz + 1);
             tsp_approx(cvrp, cities, tour, sz + 1);
 
             // the first element of the tour is now the depot. So, ignore tour[0] and insert the rest into the vector.
             // modifiedRoutes.emplace_back(tour.begin() + 1, tour.begin() + 1 + sz);
-            std::vector<node_t> curr_route; 
-            for (int kk = 1; kk < sz + 1; ++kk) 
-            { 
-                curr_route.push_back(tour[kk]); 
-            } 
+            std::vector<node_t> curr_route;
+            for (int kk = 1; kk < sz + 1; ++kk)
+            {
+                curr_route.push_back(tour[kk]);
+            }
             modifiedRoutes.push_back(curr_route);
         }
         return modifiedRoutes;
     }
 
     void Solver::tsp_2OPT(
-        const CVRP&             cvrp, 
-        std::vector <node_t>&   cities, 
-        std::vector <node_t>&   tour, 
+        const CVRP&             cvrp,
+        std::vector <node_t>&   cities,
+        std::vector <node_t>&   tour,
         int                     ncities) const
     {
-        /* 
+        /*
         * tsp_2OPT: Finds the 2opt solution, repeats until optimization is found
-        * @param cities: Contains the orginal solution, it is updated during the course of the 2opt-scheme to contain the 2opt solution
-        * @param tour: Auxilary array for the function
+        * @param cities: Contains the original solution, it is updated during the course of the 2opt-scheme to contain the 2opt solution
+        * @param tour: Auxiliary array for the function
         * @param ncities: Number of cities
-        * @return: Returns nothing
+        * Writes results into the output arguments.
         */
 
         int improve = 0;
 
-        while (improve < 2) 
+        while (improve < 2)
         {
-            double best_distance = cvrp.distance(cvrp.depot(), cities[0]);  
+            double best_distance = cvrp.distance(cvrp.depot(), cities[0]);
 
-            for (int jj = 1; jj < ncities; ++jj) 
+            for (int jj = 1; jj < ncities; ++jj)
             {
                 best_distance   += cvrp.distance(cities[jj - 1], cities[jj]);
             }
@@ -293,34 +293,34 @@ namespace Bucket_Partitioned_MDS
             best_distance       += cvrp.distance(cvrp.depot(), cities[ncities - 1]);
             // 1x 2x 3x 4 5
             //  1 2  3  4 5
-            for (int i = 0; i < ncities - 1; i++) 
+            for (int i = 0; i < ncities - 1; i++)
             {
-                for (int k = i + 1; k < ncities; k++) 
+                for (int k = i + 1; k < ncities; k++)
                 {
-                    for (int c = 0; c < i; ++c) 
+                    for (int c = 0; c < i; ++c)
                     {
                         tour[c] = cities[c];
                     }
 
                     int dec  = 0;
-                    for (int c = i; c < k + 1; ++c) 
+                    for (int c = i; c < k + 1; ++c)
                     {
                         tour[c] = cities[k - dec];
                         dec++;
                     }
-                    for (int c = k + 1; c < ncities; ++c) 
+                    for (int c = k + 1; c < ncities; ++c)
                     {
                         tour[c] = cities[c];
                     }
 
                     double new_distance = cvrp.distance(cvrp.depot(), tour[0]);
-                    for (int jj = 1; jj < ncities; ++jj) 
+                    for (int jj = 1; jj < ncities; ++jj)
                     {
                         new_distance    += cvrp.distance(tour[jj - 1], tour[jj]);
                     }
                     new_distance        += cvrp.distance(cvrp.depot(), tour[ncities - 1]);
 
-                    if (new_distance < best_distance) 
+                    if (new_distance < best_distance)
                     {
                         // Improvement found so reset
                         improve = 0;
@@ -339,12 +339,12 @@ namespace Bucket_Partitioned_MDS
     }
 
     std::vector<std::vector<node_t>> Solver::process_2OPT(
-        const CVRP&                             cvrp, 
+        const CVRP&                             cvrp,
         const std::vector<std::vector<node_t>>& routes) const
     {
         /*
-        * postprocess_2OPT: Helper function to optimize cost 
-        * @param cvrp: CVRP instance 
+        * postprocess_2OPT: Helper function to optimize cost
+        * @param cvrp: CVRP instance
         * @param routes: Routes to process
         * @return: Returns processed routes
         */
@@ -352,7 +352,7 @@ namespace Bucket_Partitioned_MDS
         std::vector<std::vector<node_t>> processed_routes;
         int nroutes = routes.size();
 
-        for (int i = 0; i < nroutes; ++i) 
+        for (int i = 0; i < nroutes; ++i)
         {
             int sz = routes[i].size();
             std::vector<node_t> cities = routes[i];
@@ -363,13 +363,13 @@ namespace Bucket_Partitioned_MDS
             if (sz > 2)
             {
                 tsp_2OPT(cvrp, cities, tour, sz);
-            }                         
-            
-            for (int kk = 0; kk < sz; ++kk) 
+            }
+
+            for (int kk = 0; kk < sz; ++kk)
             {
                 curr_route.push_back(cities[kk]);
             }
-            
+
             processed_routes.push_back(curr_route);
         }
 
@@ -378,15 +378,15 @@ namespace Bucket_Partitioned_MDS
 
     void Solver::process_routes(
         const CVRP& cvrp,
-        std::vector<std::vector<node_t>>& routes, 
+        std::vector<std::vector<node_t>>& routes,
         distance_t& total_cost) const
     {
         /*
         * process_routes: Processing routes to get as minimal as possible
-        * @param cvrp: CVRP instance 
+        * @param cvrp: CVRP instance
         * @param routes: routes to process
-        * @param total_cost: cost of routes 
-        * @return: Returns nothing
+        * @param total_cost: cost of routes
+        * Writes results into the output arguments.
         */
 
         auto processed_routes1  = process_tsp_approx(cvrp, routes);
@@ -399,7 +399,7 @@ namespace Bucket_Partitioned_MDS
             // Choose as minimum cost route as possible
             auto route_cost     = get_route_distance(cvrp, routes[i]);
             auto route_cost1    = get_route_distance(cvrp, processed_routes1[i]);
-            auto route_cost2    = get_route_distance(cvrp, processed_routes2[i]); 
+            auto route_cost2    = get_route_distance(cvrp, processed_routes2[i]);
 
             if(std::min(route_cost1, route_cost2) >= route_cost)
             {
@@ -413,7 +413,7 @@ namespace Bucket_Partitioned_MDS
             else
             {
                 routes[i]       = processed_routes1[i];
-                min_cost        += route_cost1;   
+                min_cost        += route_cost1;
             }
         }
 
@@ -424,10 +424,10 @@ namespace Bucket_Partitioned_MDS
 
     //Non Lazy version
     void Solver::get_routes(
-        const CVRP&                                 cvrp, 
-        const std::vector <std::vector <node_t>>&   mst_adj, 
-        const std::vector <node_t>&                 bucket, 
-        std::vector <std::vector <node_t>>&         routes, 
+        const CVRP&                                 cvrp,
+        const std::vector <std::vector <node_t>>&   mst_adj,
+        const std::vector <node_t>&                 bucket,
+        std::vector <std::vector <node_t>>&         routes,
         distance_t&                                 cost) const
     {
         const int num_nodes = bucket.size();
@@ -437,8 +437,8 @@ namespace Bucket_Partitioned_MDS
         const node_t depot_index = 0;
 
         // Copy the entire MST adjacency structure to local memory
-        std::vector<std::vector<node_t>> local_mst = mst_adj; 
-        
+        std::vector<std::vector<node_t>> local_mst = mst_adj;
+
         std::random_device rd;
         std::mt19937 rng(rd());
 
@@ -453,7 +453,7 @@ namespace Bucket_Partitioned_MDS
 
         st.push(depot_index);
         visited[depot_index] = true;
-        
+
         node_t prev_node = depot;
         capacity_t residue_capacity = cvrp.capacity();
 
@@ -462,7 +462,7 @@ namespace Bucket_Partitioned_MDS
             node_t u_idx = st.top();
             bool found_next = false;
 
-            // We use local_mst[u_idx] directly 
+            // We use local_mst[u_idx] directly
             for(auto& v_idx : local_mst[u_idx]) {
                 if(!visited[v_idx]) {
                     visited[v_idx] = true;
@@ -500,12 +500,12 @@ namespace Bucket_Partitioned_MDS
 
 
     Solver::Solver(
-        const double _alpha, 
-        const int _rho) 
-        : alpha(_alpha), rho(_rho) 
+        const double _alpha,
+        const int _rho)
+        : alpha(_alpha), rho(_rho)
     {
         /*
-        * Solver: Constructor for setting all paramters to run Bucket Paritioned MDS algo
+        * Solver: Constructor for setting all parameters to run Bucket Partitioned MDS algo
         * @param _alpha: Alpha value
         * @param _rho: Rho value
         */
@@ -517,9 +517,9 @@ namespace Bucket_Partitioned_MDS
         const CVRP& cvrp) const
     {
         /*
-        * solve: Function to solve CVRP with Bucket Partitioned MDS algo using paramters alpha and rho
+        * solve: Function to solve CVRP with Bucket Partitioned MDS algo using parameters alpha and rho
         * @param cvrp: CVRP to solve
-        * @return: Solution after solving the CVRP problem using Bucket Partitioned MDS 
+        * @return: Solution after solving the CVRP problem using Bucket Partitioned MDS
         */
         double maxMB_before_execution = get_curr_rss_mb();
 
@@ -531,13 +531,13 @@ namespace Bucket_Partitioned_MDS
         std::vector <std::vector<int>> final_routes;
 
         // Useful values for solving
-        const int num_buckets = std::ceil(360.00 / alpha); 
+        const int num_buckets = std::ceil(360.00 / alpha);
         std::vector <std::vector<node_t>> buckets(num_buckets);
-        create_buckets(cvrp, buckets); 
+        create_buckets(cvrp, buckets);
 
-        // Paritioning the problem for exploitation
-        #pragma omp parallel for 
-        for(int bucket_id = 0; bucket_id < num_buckets; bucket_id++) 
+        // Partitioning the problem for exploitation
+        #pragma omp parallel for
+        for(int bucket_id = 0; bucket_id < num_buckets; bucket_id++)
         {
             const std::vector <node_t>& bucket = buckets[bucket_id];
 
@@ -550,7 +550,7 @@ namespace Bucket_Partitioned_MDS
             construct_mst(cvrp, bucket, mst_adj);
 
             // Exploitation: getting different routes from different DFS orders of MST
-            #pragma omp parallel for 
+            #pragma omp parallel for
             for(int _ = 0; _ < rho; _++)
             {
                 // Finding random DFS order of the MST
@@ -558,10 +558,10 @@ namespace Bucket_Partitioned_MDS
                 distance_t cost = 0.0;
                 get_routes(cvrp, mst_adj, bucket, routes, cost);
 
-                #pragma omp critical 
-                { 
+                #pragma omp critical
+                {
                     // Updating the cost if lower cost routes are found
-                    if(low_cost > cost) 
+                    if(low_cost > cost)
                     {
                         low_cost_routes = routes;
                         low_cost        = cost;
@@ -571,13 +571,13 @@ namespace Bucket_Partitioned_MDS
 
             if(!low_cost_routes.empty())
             {
-                process_routes(cvrp, low_cost_routes, low_cost);   
-                #pragma omp critical 
+                process_routes(cvrp, low_cost_routes, low_cost);
+                #pragma omp critical
                 {
-                    for(auto& route: low_cost_routes) 
-                    { 
-                        final_routes.push_back(std::move(route)); 
-                    } 
+                    for(auto& route: low_cost_routes)
+                    {
+                        final_routes.push_back(std::move(route));
+                    }
                     final_cost += low_cost;
                 }
             }
