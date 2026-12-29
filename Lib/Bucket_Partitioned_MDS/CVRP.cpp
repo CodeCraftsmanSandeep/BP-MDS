@@ -10,12 +10,12 @@ namespace Bucket_Partitioned_MDS
     CVRP::CVRP(
         std::istream& input)
     {
-        /* 
+        /*
         * CVRP: Constructor for CVRP class which reads and stores CVRP
         */
- 
+
         std::string line;
-        
+
         // Ignoring first 3 lines
         for (int i = 0; i < 3; ++i)
         {
@@ -41,7 +41,8 @@ namespace Bucket_Partitioned_MDS
         node.resize(_size);
 
         // Parsing node co-ordinates
-        for (int i = 0; i < _size; ++i) {
+        for (int i = 0; i < _size; ++i)
+        {
             getline(input, line);
 
             std::stringstream iss(line);
@@ -57,7 +58,8 @@ namespace Bucket_Partitioned_MDS
         getline(input, line);
 
         // Parsing demands
-        for (int i = 0; i < _size; ++i) {
+        for (int i = 0; i < _size; ++i)
+        {
             getline(input, line);
             std::stringstream iss(line);
 
@@ -68,9 +70,9 @@ namespace Bucket_Partitioned_MDS
             node[i].demand = stof(dStr);
         }
     }
-    
+
     distance_t CVRP::distance(
-        const node_t u, 
+        const node_t u,
         const node_t v) const
     {
         /*
@@ -90,21 +92,21 @@ namespace Bucket_Partitioned_MDS
             HANDLE_ERROR("Index out of bounds: " + std::to_string(v) + " must be >= 0 and < " + std::to_string(_size), true);
         }
 
-        if (u == v) 
+        if (u == v)
         {
             return 0.0; // Distance to itself is zero
         }
 
-        // Euclidian distance calculating on the fly
-        return std::sqrt((node[u].x - node[v].x) * (node[u].x - node[v].x) + 
+        // Euclidean distance is computed on demand so the solver never stores an n-by-n matrix
+        return std::sqrt((node[u].x - node[v].x) * (node[u].x - node[v].x) +
             (node[u].y - node[v].y) * (node[u].y - node[v].y));
     }
 
     const Point& CVRP::operator[](
-        const node_t index) const 
+        const node_t index) const
     {
         /*
-        * operator[]: Function to access the Point at the index 
+        * operator[]: Function to access the Point at the index
         * @param index: Index of the node to access
         */
 
@@ -112,62 +114,59 @@ namespace Bucket_Partitioned_MDS
         {
             HANDLE_ERROR("Index out of bounds: " + std::to_string(index) + " must be >= 0 and < " + std::to_string(_size), true);
         }
-        return this->node[index]; 
+        return this->node[index];
     }
 
     void CVRP::print (
         std::ostream& output) const
     {
-        /* 
+        /*
         * print: Function to print CVRP
-        * @param output: Output stream to print 
-        * @return: Returns nothing
+        * @param output: Output stream to print
+        * Prints node coordinates and demands using internal 0-based ids.
         */
 
         output << "SIZE: " << _size << "\n";
         output << "Capacity: " << _capacity << "\n";
-        output << std::setw(6) << "NODE" 
-                << std::setw(10) << "X"  
-                << std::setw(10) << "Y" 
+        output << std::setw(6) << "NODE"
+                << std::setw(10) << "X"
+                << std::setw(10) << "Y"
                 << std::setw(10) << "DEMAND" << "\n";
 
-        for (int i = 0; i < _size; ++i) 
+        for (int i = 0; i < _size; ++i)
         {
             output << std::setw(6) << i
-                    << std::setw(10) << node[i].x 
-                    << std::setw(10) << node[i].y 
-                    << std::setw(10) << node[i].demand 
+                    << std::setw(10) << node[i].x
+                    << std::setw(10) << node[i].y
+                    << std::setw(10) << node[i].demand
                     << "\n";
         }
 
         return;
     }
 
-    capacity_t CVRP::capacity() const 
+    capacity_t CVRP::capacity() const
     {
         /*
-        * capacity: Getter function to return capacity
-        * @return: Returns capacity of the vehicle
+        * capacity: Vehicle capacity Q of this instance
         */
 
         return _capacity;
     }
 
-    int CVRP::size() const 
+    int CVRP::size() const
     {
         /*
-        * size: Getter function to return size
-        * @return: Returns size of the CVRP
+        * size: Number of nodes, including the depot
         */
 
         return _size;
     }
 
-    node_t CVRP::depot() const 
+    node_t CVRP::depot() const
     {
         /*
-        * depot: Getter function to return depot
-        * @return: Returns the depot 
+        * depot: Internal depot index. Always 0 after parsing.
         */
 
         return _depot;

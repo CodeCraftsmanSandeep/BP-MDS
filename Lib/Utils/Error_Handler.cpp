@@ -9,7 +9,7 @@ void handle_error(
     int               line,
     std::ostream&     out,
     const std::string msg,
-    const bool        exit_flag) 
+    const bool        exit_flag)
 {
     out << "❌ Error: " << msg << "\n"
         << "   In file: " << file << "\n"

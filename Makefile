@@ -1,5 +1,27 @@
-# Compiler (override on macOS: make CXX=g++-15)
-CXX = g++
+# Compiler
+# Linux / IIT Madras HPC: the default g++ is GCC and supports -fopenmp.
+# macOS: Apple's /usr/bin/g++ is Clang and rejects -fopenmp, so plain `make`
+# selects Homebrew GCC when CXX was not overridden.
+UNAME_S := $(shell uname -s)
+
+ifeq ($(UNAME_S),Darwin)
+  ifeq ($(origin CXX),default)
+    BREW_GXX := $(firstword $(wildcard \
+      /opt/homebrew/bin/g++-15 \
+      /opt/homebrew/bin/g++-14 \
+      /opt/homebrew/bin/g++-13 \
+      /usr/local/bin/g++-15 \
+      /usr/local/bin/g++-14 \
+      /usr/local/bin/g++-13))
+    ifneq ($(BREW_GXX),)
+      CXX := $(BREW_GXX)
+    else
+      CXX := g++
+    endif
+  endif
+endif
+
+CXX ?= g++
 
 # Build flags:
 #   -O3              speed optimizations
@@ -9,12 +31,15 @@ CXX = g++
 #   -fopenmp         OpenMP parallelism
 #   -Iinclude        look for headers in include/
 #   -static-libstdc++  static-link libstdc++ (Linux clusters)
-OMPFLAGS = -O3 -march=native -flto -std=c++17 -fopenmp -Iinclude -static-libstdc++
+OMPFLAGS = -O3 -march=native -flto -std=c++17 -fopenmp -Iinclude
+ifeq ($(UNAME_S),Linux)
+  OMPFLAGS += -static-libstdc++
+endif
 
 # Shared sources (everything under lib/ except the main Solver.cpp)
 COMMON_SRC = src/main.cpp \
-             lib/bucket_partitioned_mds/CVRP.cpp \
-             lib/bucket_partitioned_mds/Solution.cpp \
+             lib/bucket_partitioned_mds/cvrp.cpp \
+             lib/bucket_partitioned_mds/solution.cpp \
              lib/command_line_args.cpp \
              lib/initializer.cpp \
              $(shell find lib/utils -name '*.cpp')
@@ -36,28 +61,43 @@ all: $(TARGET)
 # All variants used for benchmarking
 bench_marking: $(BENCH_TARGETS)
 
-$(TARGET): $(COMMON_SRC) lib/bucket_partitioned_mds/Solver.cpp
-	@mkdir -p Bin
+define check_compiler
+	@if ! $(CXX) -fopenmp -x c++ -E - < /dev/null > /dev/null 2>&1; then \
+	  echo "error: $(CXX) cannot compile with -fopenmp."; \
+	  echo "On macOS install Homebrew GCC, then rerun make:"; \
+	  echo "  brew install gcc"; \
+	  echo "  make"; \
+	  exit 1; \
+	fi
+endef
+
+$(TARGET): $(COMMON_SRC) lib/bucket_partitioned_mds/solver.cpp
+	$(check_compiler)
+	@mkdir -p build
 	$(CXX) $(OMPFLAGS) $^ -o $@
 	@echo "Build successful: $@"
 
-$(TARGET_SET): $(COMMON_SRC) scripts/ablation/Solver_cpp_set.cpp
-	@mkdir -p Bin
+$(TARGET_SET): $(COMMON_SRC) scripts/ablation/solver_cpp_set.cpp
+	$(check_compiler)
+	@mkdir -p build
 	$(CXX) $(OMPFLAGS) $^ -o $@
 	@echo "Build successful: $@"
 
-$(TARGET_DFS): $(COMMON_SRC) scripts/ablation/Solver_Non_Lazy_DFS.cpp
-	@mkdir -p Bin
+$(TARGET_DFS): $(COMMON_SRC) scripts/ablation/solver_non_lazy_dfs.cpp
+	$(check_compiler)
+	@mkdir -p build
 	$(CXX) $(OMPFLAGS) $^ -o $@
 	@echo "Build successful: $@"
 
-$(TARGET_BFS): $(COMMON_SRC) scripts/ablation/Solver_BFS.cpp
-	@mkdir -p Bin
+$(TARGET_BFS): $(COMMON_SRC) scripts/ablation/solver_bfs.cpp
+	$(check_compiler)
+	@mkdir -p build
 	$(CXX) $(OMPFLAGS) $^ -o $@
 	@echo "Build successful: $@"
 
-$(TARGET_BKT): $(COMMON_SRC) scripts/ablation/Solver_buckets.cpp
-	@mkdir -p Bin
+$(TARGET_BKT): $(COMMON_SRC) scripts/ablation/solver_buckets.cpp
+	$(check_compiler)
+	@mkdir -p build
 	$(CXX) $(OMPFLAGS) $^ -o $@
 	@echo "Build successful: $@"
 

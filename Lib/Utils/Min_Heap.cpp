@@ -1,9 +1,9 @@
 #include "utils.h"
 #include <climits>
 
-void Min_Heap::swap_nodes(Min_Heap_Node& left, Min_Heap_Node& right) 
+void Min_Heap::swap_nodes(Min_Heap_Node& left, Min_Heap_Node& right)
 {
-    Min_Heap_Node storage = left; 
+    Min_Heap_Node storage = left;
     left = right;
     right = storage;
 }
@@ -21,34 +21,38 @@ Min_Heap::Min_Heap(const int num_nodes)
     }
 }
 
-void Min_Heap::heapify_up(node_t index) 
+void Min_Heap::heapify_up(node_t index)
 {
-    while(index > 0) 
+    while(index > 0)
     {
         node_t parent = (index - 1) >> 1;
-        if(vec[parent].weight > vec[index].weight) 
+        if(vec[parent].weight > vec[index].weight)
         {
             swap_nodes(vec[parent], vec[index]);
             vertex_to_index_map[vec[index].v] = index;
             index = parent;
-        } else break;
+        }
+        else
+        {
+            break;
+        }
     }
     vertex_to_index_map[vec[index].v] = index;
 }
 
-void Min_Heap::DecreaseKey(const Min_Heap_Node& node) 
+void Min_Heap::DecreaseKey(const Min_Heap_Node& node)
 {
     auto vertex = node.v;
     auto index  = vertex_to_index_map[vertex];
-    
-    if(index > last_index) 
+
+    if(index > last_index)
     {
         // The vertex is already present in MST and that is why it is out of heap
         // So no need to reduce further
         return;
     }
 
-    if(vec[index].weight <= node.weight) 
+    if(vec[index].weight <= node.weight)
     {
         // Current weight <= new weight, so no need to reduce further
         return;
@@ -59,11 +63,11 @@ void Min_Heap::DecreaseKey(const Min_Heap_Node& node)
     heapify_up(index);
 }
 
-void Min_Heap::heapify_down(node_t index) 
+void Min_Heap::heapify_down(node_t index)
 {
     node_t left, right, small_weight_index;
 
-    while (index <= last_index) 
+    while (index <= last_index)
     {
         left = (index << 1) + 1;
         right = (left) + 1;
@@ -74,18 +78,18 @@ void Min_Heap::heapify_down(node_t index)
             small_weight_index = left;
         }
 
-        if (right <= last_index && vec[right].weight < vec[small_weight_index].weight) 
+        if (right <= last_index && vec[right].weight < vec[small_weight_index].weight)
         {
             small_weight_index = right;
         }
 
-        if (small_weight_index != index) 
+        if (small_weight_index != index)
         {
             swap_nodes(vec[small_weight_index], vec[index]);
             vertex_to_index_map[vec[index].v] = index;
             index = small_weight_index;
-        } 
-        else 
+        }
+        else
         {
             vertex_to_index_map[vec[index].v] = index;
             break;
@@ -93,7 +97,7 @@ void Min_Heap::heapify_down(node_t index)
     }
 }
 
-Min_Heap_Node Min_Heap::pop() 
+Min_Heap_Node Min_Heap::pop()
 {
     swap_nodes(vec[0], vec[last_index]);
     vertex_to_index_map[vec[last_index].v] = last_index;
@@ -103,12 +107,12 @@ Min_Heap_Node Min_Heap::pop()
     return vec[last_index + 1];
 }
 
-bool Min_Heap::empty() 
+bool Min_Heap::empty()
 {
     return last_index < 0;
 }
 
-Min_Heap::~Min_Heap() 
+Min_Heap::~Min_Heap()
 {
     delete[] vec;
     delete[] vertex_to_index_map;

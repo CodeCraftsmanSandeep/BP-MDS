@@ -5,10 +5,10 @@
 namespace Bucket_Partitioned_MDS
 {
     Solution::Solution(
-        const double _time_for_solving, 
-        const double _maxMB_difference, 
-        const double _cost, 
-        const std::vector <std::vector <node_t>>& _routes) 
+        const double _time_for_solving,
+        const double _maxMB_difference,
+        const double _cost,
+        const std::vector <std::vector <node_t>>& _routes)
     {
         /*
         * Solution: Constructor for creating the object
@@ -54,21 +54,21 @@ namespace Bucket_Partitioned_MDS
             computed_cost += curr_route_cost;
             if(route_demand > cvrp.capacity())
             {
-                HANDLE_ERROR("Vehicle constriant is voilated in the routes", false);
+                HANDLE_ERROR("Vehicle constraint is violated in the routes", false);
                 return false;
             }
         }
 
         for(node_t customer = 1; customer < cvrp.size(); customer++)
         {
-            if(appear_count[customer] != 1) 
+            if(appear_count[customer] != 1)
             {
                 HANDLE_ERROR("Customer " + std::to_string(customer) + " is appearing " + std::to_string(appear_count[customer]) + " but expected to appear only once", false);
                 return false;
             }
         }
 
-        if(std::fabs(this->cost - computed_cost) > EPS) 
+        if(std::fabs(this->cost - computed_cost) > EPS)
         {
             HANDLE_ERROR("The computed cost (" + std::to_string(computed_cost) + ") is not equal to solution cost (" + std::to_string(this->cost) + ")", false);
             return false;
@@ -77,14 +77,14 @@ namespace Bucket_Partitioned_MDS
     }
 
     void Solution::print(
-        std::ostream& output) const 
+        std::ostream& output) const
     {
         /*
-        * print: Function to print the execution time, cost and routes 
+        * print: Function to print the execution time, cost and routes
         * @param output: Output stream the contents should be printed
-        * @return: Returns nothing
+        * Writes time, memory, cost, and routes to the output stream.
         */
-        
+
         output << "Execution time for solving (sec): " << this->time_for_solving << "\n";
         output << "Maximum memory difference during solving (MB): " << this->maxMB_difference << "\n";
         output << "Cost: " << this->cost << "\n";

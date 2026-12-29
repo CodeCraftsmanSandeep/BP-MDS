@@ -5,5 +5,7 @@
 void initialize(const Command_Line_Args& args)
 {
     args.output() << std::fixed << std::setprecision(4);
-    omp_set_nested(2); // Enable nested parallelsim
+    // Nested OpenMP is required: buckets run in parallel, and each bucket
+    // also parallelizes its rho randomized DFS trials.
+    omp_set_nested(2);
 }

@@ -1,241 +1,238 @@
 #include "command_line_args.h"
 #include "utils.h"
 
-#include <string> 
+#include <string>
 #include <memory>
-#include <fstream> 
+#include <fstream>
 #include <iostream>
-#include <filesystem> 
+#include <filesystem>
+#include <sstream>
+#include <cstdlib>
+#include <stdexcept>
 
-std::string Command_Line_Args::get_usage()
+namespace
 {
-    /*
-    * get_usage: Helper function to get how to run the executable 
-    * @return: Returns string which contains usage information of the executable
-    */
+    bool is_help_flag(const std::string& arg)
+    {
+        return arg == "--help" || arg == "-h";
+    }
 
+    // Accept both --flag=value and --flag value.
+    bool match_flag(
+        int argc,
+        char** argv,
+        int& index,
+        const std::string& name,
+        std::string& value)
+    {
+        const std::string arg = argv[index];
+        const std::string prefix = name + "=";
+
+        if (arg.rfind(prefix, 0) == 0)
+        {
+            value = arg.substr(prefix.size());
+            return true;
+        }
+
+        if (arg == name)
+        {
+            if (index + 1 >= argc)
+            {
+                HANDLE_ERROR("Missing value for " + name, true);
+            }
+            value = argv[index + 1];
+            index += 1;
+            return true;
+        }
+
+        return false;
+    }
+
+    double parse_alpha_value(const std::string& text)
+    {
+        try
+        {
+            std::size_t consumed = 0;
+            const double value = std::stod(text, &consumed);
+            if (consumed != text.size())
+            {
+                throw std::invalid_argument("trailing characters");
+            }
+            return value;
+        }
+        catch (const std::exception&)
+        {
+            HANDLE_ERROR("Alpha must be a number in the range (0, 360]", true);
+            return 0.0;
+        }
+    }
+
+    int parse_rho_value(const std::string& text)
+    {
+        try
+        {
+            std::size_t consumed = 0;
+            const int value = std::stoi(text, &consumed);
+            if (consumed != text.size())
+            {
+                throw std::invalid_argument("trailing characters");
+            }
+            return value;
+        }
+        catch (const std::exception&)
+        {
+            HANDLE_ERROR("Rho must be a positive integer", true);
+            return 0;
+        }
+    }
+}
+
+std::string Command_Line_Args::get_usage() const
+{
     std::ostringstream usage;
 
-    usage << "Allowed arguments:\n"
-          << "  --alpha   : Angle to partition the 2-D plane\n"
-          << "  --rho     : Number of different DFS orderings for exploitation\n"
-          << "  --input   : Input file path\n"
-          << " --output   : Output file path\n\n"
-
-          << "Mandatory arguments:\n"
-          << "  alpha and rho\n\n"
-
-          << "Optional arguments:\n"
-          << "  input and output\n\n"
-
-          << "Acceptable usage examples:\n"
-          << "  ./executable --alpha=<alpha> --rho=<rho>\n"
-          << "  ./executable --alpha=<alpha> --rho=<rho> --output=<output>\n"
-          << "  ./executable --alpha=<alpha> --rho=<rho> --input=<input>\n"
-          << "  ./executable --alpha=<alpha> --rho=<rho> --input=<input> --output=<output>\n";
+    usage << "Usage:\n"
+          << "  ./build/bucket_partitioned_mds --alpha=<degrees> --rho=<count> "
+          << "[--input=<file.vrp>] [--output=<file.sol>]\n\n"
+          << "Required:\n"
+          << "  --alpha   Partition angle in degrees. Range: (0, 360]\n"
+          << "  --rho     Number of randomized DFS trials per bucket. Must be positive\n\n"
+          << "Optional:\n"
+          << "  --input   Path to a .vrp file. Defaults to stdin\n"
+          << "  --output  Path to the .sol file. Defaults to stdout\n"
+          << "  --help    Show this message\n\n"
+          << "Flags may use --flag=value or --flag value.\n\n"
+          << "Examples:\n"
+          << "  ./build/bucket_partitioned_mds --alpha=30 --rho=100 "
+          << "--input=benchmarks/sample/toy.vrp --output=results/output/sample/toy.sol\n"
+          << "  ./build/bucket_partitioned_mds --alpha 30 --rho 100 "
+          << "--input benchmarks/sample/toy.vrp\n";
 
     return usage.str();
 }
 
-
-void Command_Line_Args::set_alpha(int argc, char** argv)
+void Command_Line_Args::parse(int argc, char** argv)
 {
-    /* 
-    * set_alpha: Helper function to get alpha from command line arguments and store it in data attribute
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
     bool alpha_passed = false;
+    bool rho_passed = false;
+    bool input_file_passed = false;
+    bool output_file_passed = false;
 
-    for(int i = 1; i < argc; i++)
+    input_stream = &std::cin;
+    output_stream = &std::cout;
+
+    for (int i = 1; i < argc; i++)
     {
-        std::string arg = argv[i];
-        if (arg.rfind("--alpha=", 0) == 0) 
+        const std::string arg = argv[i];
+
+        if (is_help_flag(arg))
+        {
+            std::cout << get_usage();
+            std::exit(EXIT_SUCCESS);
+        }
+
+        std::string value;
+        if (match_flag(argc, argv, i, "--alpha", value))
         {
             if (alpha_passed)
             {
-                HANDLE_ERROR("Alpha must be passed only once in command line arguments\n" + this->get_usage(), true);
+                HANDLE_ERROR("Alpha must be passed only once\n" + get_usage(), true);
             }
             alpha_passed = true;
-            this->alpha = std::stod(arg.substr(8));
-            if (this->alpha <= 0 || this->alpha > 360)
+            alpha = parse_alpha_value(value);
+            if (alpha <= 0 || alpha > 360)
             {
                 HANDLE_ERROR("Alpha must be in the range (0, 360]", true);
             }
-        } 
-    }
-    
-    if(!alpha_passed)
-    {
-        HANDLE_ERROR("Alpha is not passed\n" + this->get_usage(), true);
-    }
+            continue;
+        }
 
-    return;
-}
-
-void Command_Line_Args::set_rho(int argc, char** argv)
-{
-    /* 
-    * set_rho: Helper function to get rho from command line arguments and store it in data attribute
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
-    bool rho_passed = false;
-
-    for(int i = 1; i < argc; i++)
-    {
-        std::string arg = argv[i];
-        if (arg.rfind("--rho=", 0) == 0) 
+        if (match_flag(argc, argv, i, "--rho", value))
         {
             if (rho_passed)
             {
-                HANDLE_ERROR("Rho must be passed exactly once in command line arguments\n" + this->get_usage(), true);
+                HANDLE_ERROR("Rho must be passed exactly once\n" + get_usage(), true);
             }
             rho_passed = true;
-            this->rho = std::stoi(arg.substr(6));
-            if (this->rho <= 0)
+            rho = parse_rho_value(value);
+            if (rho <= 0)
             {
                 HANDLE_ERROR("Rho must be positive", true);
             }
-        } 
-    }
+            continue;
+        }
 
-    if(!rho_passed)
-    {
-        HANDLE_ERROR("Rho is not passed\n" + this->get_usage(), true);
-    }
-
-    return;
-}
-
-void Command_Line_Args::set_input_stream(int argc, char** argv)
-{
-    /* 
-    * set_input_stream: Helper function to set up the input stream from command-line arguments, 
-                        defaults to std::cin if no input file is provided
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
-    input_stream = &std::cin; // Default value
-    bool input_file_passed = false;
-
-    for (int i = 1; i < argc; i++) 
-    {
-        std::string arg = argv[i];
-        if (arg.rfind("--input=", 0) == 0) 
+        if (match_flag(argc, argv, i, "--input", value))
         {
-            if(input_file_passed)
+            if (input_file_passed)
             {
-                HANDLE_ERROR("Input file path must be passed at most once\n" + this->get_usage(), true);
+                HANDLE_ERROR("Input file path must be passed at most once\n" + get_usage(), true);
             }
             input_file_passed = true;
-            std::string filename = arg.substr(8);
-            input_file_owner = std::make_unique<std::ifstream>(filename);
+            input_file_owner = std::make_unique<std::ifstream>(value);
             if (!input_file_owner->is_open())
             {
-                HANDLE_ERROR("Cannot open input file: " + filename, true);
+                HANDLE_ERROR("Cannot open input file: " + value, true);
             }
             input_stream = input_file_owner.get();
-        } 
-    }
-}
+            continue;
+        }
 
-void Command_Line_Args::set_output_stream(int argc, char** argv)
-{
-    /* 
-    * set_output_stream: Helper function to set up the output stream from command-line arguments, 
-                        defaults to std::cout if no output file is provided
-    * @param argc: Number of command-line arguments 
-    * @param argv: Array of command-line arguments
-    * @return: Returns nothing
-    */
-
-    output_stream = &std::cout; // Default value
-    bool output_file_passed = false;
-    for (int i = 1; i < argc; i++) 
-    {
-        std::string arg = argv[i];
-        if (arg.rfind("--output=", 0) == 0) 
+        if (match_flag(argc, argv, i, "--output", value))
         {
-            if(output_file_passed)
+            if (output_file_passed)
             {
-                HANDLE_ERROR("Output file path must be passed at most once\n" + this->get_usage(), true);
+                HANDLE_ERROR("Output file path must be passed at most once\n" + get_usage(), true);
             }
             output_file_passed = true;
-            std::string filename = arg.substr(9);
-            std::filesystem::path out_path(filename);
-
-            // create directories if needed
-            if (out_path.has_parent_path()) 
+            std::filesystem::path out_path(value);
+            if (out_path.has_parent_path())
             {
                 std::filesystem::create_directories(out_path.parent_path());
             }
-            
             output_file_owner = std::make_unique<std::ofstream>(out_path, std::ios::trunc);
-            if (!output_file_owner->is_open()) 
+            if (!output_file_owner->is_open())
             {
-                HANDLE_ERROR("Cannot open output file: " + filename, true);
+                HANDLE_ERROR("Cannot open output file: " + value, true);
             }
             output_stream = output_file_owner.get();
-        } 
+            continue;
+        }
+
+        HANDLE_ERROR("Unknown argument: " + arg + "\n" + get_usage(), true);
+    }
+
+    if (!alpha_passed)
+    {
+        HANDLE_ERROR("Alpha is not passed\n" + get_usage(), true);
+    }
+    if (!rho_passed)
+    {
+        HANDLE_ERROR("Rho is not passed\n" + get_usage(), true);
     }
 }
 
-Command_Line_Args::Command_Line_Args(int argc, char** argv) 
+Command_Line_Args::Command_Line_Args(int argc, char** argv)
 {
-    /* 
-    * Command_Line_Args: Constructor parses the command-line arguments and initializes the class members 
-    * @param argc: Number of command-line arguments
-    * @param argv: Array of command-line arguments 
-    */
-
-    // Parsing mandatory function parameters 
-    this->set_alpha(argc, argv);
-    this->set_rho(argc, argv);
-
-    // Parsing optional function parameters
-    this->set_input_stream(argc, argv);
-    this->set_output_stream(argc, argv);
+    parse(argc, argv);
 }
 
-std::istream& Command_Line_Args::input() const 
-{ 
-    /*
-    * input: Function to access input stream
-    */
-
-    return *input_stream; 
+std::istream& Command_Line_Args::input() const
+{
+    return *input_stream;
 }
 
 std::ostream& Command_Line_Args::output() const
-{ 
-    /*
-    * output: Function to access output stream
-    */
-
-    return *output_stream; 
+{
+    return *output_stream;
 }
 
-double Command_Line_Args::get_alpha() const 
-{ 
-    /*
-    * get_alpha: Function to get alpha value
-    */
-
-    return alpha; 
+double Command_Line_Args::get_alpha() const
+{
+    return alpha;
 }
 
-int Command_Line_Args::get_rho() const 
-{ 
-    /*
-    * get_rho: Function to get rho value
-    */
-
-    return rho; 
+int Command_Line_Args::get_rho() const
+{
+    return rho;
 }
