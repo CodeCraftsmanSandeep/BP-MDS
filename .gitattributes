@@ -1,0 +1,16 @@
+# Keep GitHub language stats focused on the solver, not generated plots or vendored assets.
+results/** linguist-generated=true
+website/views/** linguist-generated=true
+website/vendor/** linguist-vendored=true
+website/assets/** linguist-generated=true
+paper/acmart* linguist-vendored=true
+paper/ACM-Reference-Format.bst linguist-vendored=true
+paper/acm*.bbx linguist-vendored=true
+paper/acm*.cbx linguist-vendored=true
+paper/acmdatamodel.dbx linguist-vendored=true
+paper/assets/** linguist-generated=true
+paper/sections/results/** linguist-generated=true
+docs/assets/** linguist-generated=true
+*.html linguist-generated=true
+*.png linguist-generated=true
+*.pdf linguist-generated=true

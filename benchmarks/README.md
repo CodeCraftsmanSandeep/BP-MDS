@@ -8,7 +8,16 @@ Capacity-only CVRP benchmarks from CVRPLIB, FILO2, and Synthetic XML-style insta
 
 Machine-readable index: [`instances.csv`](instances.csv)
 
-**Note:** Only `sample/` ships in-repo for quick checks. **CVRPLIB**, **FILO2**, and **Synthetic** `.vrp` files are distributed as zip assets on [GitHub Releases](https://github.com/CodeCraftsmanSandeep/BP-MDS/releases) — unpack under `benchmarks/CVRPLIB/`, `benchmarks/FILO2/`, and `benchmarks/Synthetic/` locally (those folders are gitignored).
+**Note:** Only `sample/` ships in-repo for quick checks. **CVRPLIB**, **FILO2**, and **Synthetic** `.vrp` files are distributed as zip assets on [GitHub Releases](https://github.com/CodeCraftsmanSandeep/BP-MDS/releases/tag/inputs-v1). Each zip already contains its top-level folder (`CVRPLIB/`, `FILO2/`, or `Synthetic/`), so unpack into `benchmarks/`:
+
+```bash
+gh release download inputs-v1 -R CodeCraftsmanSandeep/BP-MDS
+unzip CVRPLIB.zip -d benchmarks/
+unzip FILO2.zip -d benchmarks/
+unzip Synthetic.zip -d benchmarks/
+```
+
+Those folders are gitignored. Do not unzip a set into `benchmarks/CVRPLIB/` (or the matching set folder): that nests `benchmarks/CVRPLIB/CVRPLIB/`.
 
 ---
 

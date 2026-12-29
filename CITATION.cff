@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: If you use BP-MDS, please cite the ICPP 2026 paper.
+title: "BP-MDS: Million-Scale Approximate CVRP in Minutes via Parallel Divide-and-Conquer"
+type: software
+authors:
+  - family-names: Reddy
+    given-names: Chekkala Sandeep
+    affiliation: Indian Institute of Technology Madras
+    orcid: "https://orcid.org/0009-0001-1398-7436"
+  - family-names: P
+    given-names: Lakshya Rani
+    affiliation: Indian Institute of Technology Madras
+    orcid: "https://orcid.org/0009-0008-0157-0941"
+  - family-names: Singh
+    given-names: Somesh
+    affiliation: Siemens EDA
+    orcid: "https://orcid.org/0000-0002-7648-9979"
+  - family-names: Muniasamy
+    given-names: Rajesh Pandian
+    affiliation: Qualcomm
+    orcid: "https://orcid.org/0000-0003-4702-4678"
+  - family-names: Nasre
+    given-names: Rupesh
+    affiliation: Indian Institute of Technology Madras
+    orcid: "https://orcid.org/0000-0001-7490-625X"
+doi: 10.1145/3832810.3832887
+url: "https://github.com/CodeCraftsmanSandeep/BP-MDS"
+repository-code: "https://github.com/CodeCraftsmanSandeep/BP-MDS"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "BP-MDS: Million-Scale Approximate CVRP in Minutes via Parallel Divide-and-Conquer"
+  authors:
+    - family-names: Reddy
+      given-names: Chekkala Sandeep
+    - family-names: P
+      given-names: Lakshya Rani
+    - family-names: Singh
+      given-names: Somesh
+    - family-names: Muniasamy
+      given-names: Rajesh Pandian
+    - family-names: Nasre
+      given-names: Rupesh
+  collection-title: "Proceedings of the 55th International Conference on Parallel Processing (ICPP '26)"
+  conference:
+    name: "55th International Conference on Parallel Processing"
+    date-start: 2026-09-28
+    date-end: 2026-10-01
+    city: Singapore
+    country: SG
+  year: 2026
+  doi: 10.1145/3832810.3832887
+  isbn: "979-8-4007-2657-6"
