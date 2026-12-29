@@ -14,7 +14,7 @@
   <a href="https://github.com/CodeCraftsmanSandeep/BP-MDS/releases/tag/inputs-v1"><img alt="Inputs" src="https://img.shields.io/badge/Data-inputs--v1-2ea44f?style=for-the-badge"/></a>
   <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white"/>
   <img alt="OpenMP" src="https://img.shields.io/badge/OpenMP-parallel-e6522c?style=for-the-badge"/>
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge"/>
+  <img alt="License" src="https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey?style=for-the-badge"/>
 </p>
 
 <p align="center">
@@ -200,7 +200,7 @@ Machine-readable citation: [`CITATION.cff`](CITATION.cff)
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
-The solver is released under the [MIT License](LICENSE). The paper is published by ACM under CC BY; cite the DOI above when you use the method.
+This repository and the ICPP 2026 paper are released under [CC BY 4.0](LICENSE). Cite the DOI above when you use the method.
 
 <p align="center">
   <i>Partition the plane. Search each bucket. Scale to millions of customers.</i>
