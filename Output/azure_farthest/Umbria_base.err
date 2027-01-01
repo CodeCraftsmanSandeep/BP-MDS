@@ -1,0 +1,48 @@
+[bpmds] loading instance (alpha=11, rho=10000, topk=2, ls=3)...
+[bpmds] loaded N=200000 customers+depot, Q=50 (0.253839s)
+[bpmds] solving...
+[bpmds] buckets=33 nonempty=33 max_bucket_size=20442 avg_bucket_size=6061.58 threads=8 rho=10000 topk=2 ls=3 farthest_seed=0
+[bpmds] progress 1/33 buckets (3.0%) elapsed=1.60s last_bucket=4 size=1626
+[bpmds] progress 2/33 buckets (6.1%) elapsed=1.76s last_bucket=7 size=1559
+[bpmds] progress 3/33 buckets (9.1%) elapsed=1.85s last_bucket=6 size=2387
+[bpmds] progress 4/33 buckets (12.1%) elapsed=1.95s last_bucket=1 size=2592
+[bpmds] progress 5/33 buckets (15.2%) elapsed=2.25s last_bucket=8 size=1087
+[bpmds] progress 6/33 buckets (18.2%) elapsed=2.27s last_bucket=0 size=2541
+[bpmds] progress 7/33 buckets (21.2%) elapsed=2.96s last_bucket=3 size=3797
+[bpmds] progress 8/33 buckets (24.2%) elapsed=3.04s last_bucket=11 size=1719
+[bpmds] progress 9/33 buckets (27.3%) elapsed=3.19s last_bucket=13 size=1645
+[bpmds] progress 10/33 buckets (30.3%) elapsed=3.30s last_bucket=12 size=1610
+[bpmds] progress 11/33 buckets (33.3%) elapsed=3.79s last_bucket=2 size=4297
+[bpmds] progress 12/33 buckets (36.4%) elapsed=5.70s last_bucket=5 size=5854
+[bpmds] progress 13/33 buckets (39.4%) elapsed=5.75s last_bucket=14 size=2989
+[bpmds] progress 14/33 buckets (42.4%) elapsed=5.97s last_bucket=15 size=3634
+[bpmds] progress 15/33 buckets (45.5%) elapsed=6.98s last_bucket=17 size=5143
+[bpmds] progress 16/33 buckets (48.5%) elapsed=7.31s last_bucket=10 size=7042
+[bpmds] progress 17/33 buckets (51.5%) elapsed=7.76s last_bucket=18 size=4939
+[bpmds] progress 18/33 buckets (54.5%) elapsed=8.09s last_bucket=16 size=5817
+[bpmds] progress 19/33 buckets (57.6%) elapsed=8.37s last_bucket=9 size=7490
+[bpmds] progress 20/33 buckets (60.6%) elapsed=8.86s last_bucket=19 size=5066
+[bpmds] progress 21/33 buckets (63.6%) elapsed=8.97s last_bucket=20 size=5714
+[bpmds] progress 22/33 buckets (66.7%) elapsed=9.47s last_bucket=21 size=5826
+[bpmds] progress 23/33 buckets (69.7%) elapsed=9.56s last_bucket=23 size=4397
+[bpmds] progress 24/33 buckets (72.7%) elapsed=11.03s last_bucket=22 size=6289
+[bpmds] progress 25/33 buckets (75.8%) elapsed=15.47s last_bucket=27 size=8402
+[bpmds] progress 26/33 buckets (78.8%) elapsed=15.99s last_bucket=31 size=5915
+[bpmds] progress 27/33 buckets (81.8%) elapsed=17.18s last_bucket=24 size=12332
+[bpmds] progress 28/33 buckets (84.8%) elapsed=17.45s last_bucket=32 size=2419
+[bpmds] progress 29/33 buckets (87.9%) elapsed=17.67s last_bucket=28 size=9871
+[bpmds] progress 30/33 buckets (90.9%) elapsed=18.54s last_bucket=30 size=10649
+[bpmds] progress 31/33 buckets (93.9%) elapsed=20.86s last_bucket=26 size=17298
+[bpmds] progress 32/33 buckets (97.0%) elapsed=21.69s last_bucket=29 size=17644
+[bpmds] progress 33/33 buckets (100.0%) elapsed=21.91s last_bucket=25 size=20442
+[bpmds] adjacent-bucket LS pass1 (even pairs)
+[bpmds] adjacent-bucket LS pass2 (odd pairs)
+[bpmds] multistart 1/1 construct cost=554729863.2343 routes=8086
+[bpmds] multistart new champion start=0 cost=554729863.2343
+[bpmds] solve finished in 56.4625s cost=554729863.2343 routes=8086 adjacent_ls=1 ils=0 multistart=1 champ_start=0 mem_delta_mb=26.9805
+[bpmds] verifying...
+[bpmds] writing solution...
+[bpmds] done.
+real 56.74
+user 188.48
+sys 0.83

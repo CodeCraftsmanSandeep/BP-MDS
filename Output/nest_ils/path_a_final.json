@@ -1,0 +1,41 @@
+{
+  "filo2x_gap_fight": "18/20",
+  "cleared": 3,
+  "rows": [
+    {
+      "instance": "Piemonte",
+      "gap_pct": 1.260711,
+      "vs_f2x_pp": -0.055161,
+      "ils_s": 2700,
+      "cleared": true
+    },
+    {
+      "instance": "Umbria",
+      "gap_pct": 1.415906,
+      "vs_f2x_pp": -0.05172,
+      "ils_s": 2700,
+      "cleared": true
+    },
+    {
+      "instance": "Liguria",
+      "gap_pct": 1.062148,
+      "vs_f2x_pp": -0.120567,
+      "ils_s": 2700,
+      "cleared": true
+    },
+    {
+      "instance": "Lazio",
+      "gap_pct": 1.223873,
+      "vs_f2x_pp": 0.194151,
+      "ils_s": 7200,
+      "cleared": false
+    },
+    {
+      "instance": "Emilia-Romagna",
+      "gap_pct": 1.076836,
+      "vs_f2x_pp": 0.310696,
+      "ils_s": 10800,
+      "cleared": false
+    }
+  ]
+}

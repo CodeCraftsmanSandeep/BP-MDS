@@ -1,10 +1,37 @@
-#include <sys/resource.h>
 #include <fstream>
 #include <string>
 #include <cstring>
 
 #include "Utils.h"
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <psapi.h>
+
+double get_curr_rss_mb()
+{
+    PROCESS_MEMORY_COUNTERS pmc;
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+    {
+        return -1.0;
+    }
+    return static_cast<double>(pmc.WorkingSetSize) / (1024.0 * 1024.0);
+}
+
+double get_peak_rss_mb()
+{
+    PROCESS_MEMORY_COUNTERS pmc;
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+    {
+        return -1.0;
+    }
+    return static_cast<double>(pmc.PeakWorkingSetSize) / (1024.0 * 1024.0);
+}
+#else
+#include <sys/resource.h>
 
 double get_curr_rss_mb() {
     char line[256];
@@ -34,3 +61,4 @@ double get_peak_rss_mb()
     getrusage(RUSAGE_SELF, &u);
     return u.ru_maxrss / 1024.0;
 }
+#endif

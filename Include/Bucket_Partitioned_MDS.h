@@ -78,7 +78,8 @@ namespace Bucket_Partitioned_MDS
         const int rho;
         const int topk;
         // 0 = 2-opt only; 1 = + Or-opt/relocate/exchange/cross; 2 = + span 3-opt;
-        // 3 = + adjacent-bucket inter-route LS after assembly
+        // 3 = + adjacent-bucket inter-route LS after assembly;
+        // 4 = + time-bounded ruin-recreate ILS on the full solution
         const int ls;
 
         void get_bucket(
@@ -144,6 +145,14 @@ namespace Bucket_Partitioned_MDS
             const CVRP&,
             std::vector <std::vector<int>>&,
             distance_t&) const;
+
+        // Path A: ruin-recreate ILS after assembly (gated by ls>=4 / BPMDS_ILS).
+        void ils_ruin_recreate(
+            const CVRP&,
+            std::vector <std::vector <node_t>>&,
+            distance_t&,
+            double time_budget_s,
+            unsigned ils_seed = 0) const;
 
         void get_routes(
             const CVRP&,

@@ -1,0 +1,23 @@
+[
+  {
+    "instance": "Piemonte",
+    "gap_pct": 1.260711,
+    "vs_f2x_pp": -0.055161,
+    "ils_s": 2700,
+    "cleared": true
+  },
+  {
+    "instance": "Umbria",
+    "gap_pct": 1.415906,
+    "vs_f2x_pp": -0.05172,
+    "ils_s": 2700,
+    "cleared": true
+  },
+  {
+    "instance": "Liguria",
+    "gap_pct": 1.0621478460909528,
+    "vs_f2x_pp": -0.12056715390904715,
+    "ils_s": 2700,
+    "cleared": true
+  }
+]

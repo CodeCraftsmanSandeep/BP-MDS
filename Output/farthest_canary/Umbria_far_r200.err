@@ -1,0 +1,26 @@
+OMP: Info #276: omp_set_nested routine deprecated, please use omp_set_max_active_levels instead.
+[bpmds] loading instance (alpha=11, rho=200, topk=2, ls=3)...
+[bpmds] loaded N=200000 customers+depot, Q=50 (0.0545882s)
+[bpmds] solving...
+Error opening /proc/self/status: No such file or directory
+[bpmds] buckets=33 nonempty=33 max_bucket_size=20442 avg_bucket_size=6061.58 threads=10 rho=200 topk=2 ls=3 farthest_seed=1
+[bpmds] progress 1/33 buckets (3.0%) elapsed=1.47s last_bucket=8 size=1087
+[bpmds] progress 2/33 buckets (6.1%) elapsed=2.98s last_bucket=12 size=1610
+[bpmds] progress 3/33 buckets (9.1%) elapsed=3.56s last_bucket=4 size=1626
+[bpmds] progress 4/33 buckets (12.1%) elapsed=7.48s last_bucket=13 size=1645
+[bpmds] progress 5/33 buckets (15.2%) elapsed=10.70s last_bucket=0 size=2541
+[bpmds] progress 6/33 buckets (18.2%) elapsed=22.61s last_bucket=14 size=2989
+[bpmds] progress 7/33 buckets (21.2%) elapsed=23.46s last_bucket=15 size=3634
+[bpmds] progress 8/33 buckets (24.2%) elapsed=23.57s last_bucket=1 size=2592
+[bpmds] progress 9/33 buckets (27.3%) elapsed=54.49s last_bucket=18 size=4939
+[bpmds] progress 10/33 buckets (30.3%) elapsed=72.07s last_bucket=2 size=4297
+[bpmds] progress 11/33 buckets (33.3%) elapsed=84.54s last_bucket=21 size=5826
+[bpmds] progress 12/33 buckets (36.4%) elapsed=94.08s last_bucket=5 size=5854
+[bpmds] progress 13/33 buckets (39.4%) elapsed=94.37s last_bucket=17 size=5143
+[bpmds] progress 14/33 buckets (42.4%) elapsed=104.09s last_bucket=6 size=2387
+[bpmds] progress 15/33 buckets (45.5%) elapsed=106.17s last_bucket=3 size=3797
+[bpmds] progress 16/33 buckets (48.5%) elapsed=108.77s last_bucket=7 size=1559
+[bpmds] progress 17/33 buckets (51.5%) elapsed=110.51s last_bucket=16 size=5817
+[bpmds] progress 18/33 buckets (54.5%) elapsed=112.43s last_bucket=11 size=1719
+[bpmds] progress 19/33 buckets (57.6%) elapsed=115.91s last_bucket=19 size=5066
+[bpmds] progress 20/33 buckets (60.6%) elapsed=125.65s last_bucket=9 size=7490

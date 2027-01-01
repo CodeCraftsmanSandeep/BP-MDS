@@ -36,14 +36,58 @@ run=R00X bpmds@<sha> ours@<sha> cuopt@<tag|na> hw=<spec> timed=<region>
 
 Newest first. Add a block per batch.
 
+### Nest ls=4 Path A ILS (5 gap losers) — COMPLETE · 3/5 cleared
+
+- **date:** 2026-12-17
+- **host:** Nest → WOLF · `E:\nest\projects\mbm`
+- **code:** `--ls=4` / `BPMDS_ILS` · subset rebuild → spatial KNN relocate+swap (improving-only)
+- **v1** random ruin dead (0 accepts) · **v4** RRT dropped · **v5** long budgets landed
+
+| inst | best gap% | vs Modal FILO2x | ILS s | result |
+|:-----|----------:|----------------:|------:|:-------|
+| Piemonte | 1.2607 | **−0.055** | 2700 | **CLEARED** |
+| Umbria | 1.4159 | **−0.052** | 2700 | **CLEARED** |
+| Liguria | 1.0621 | **−0.121** | 2700 | **CLEARED** |
+| Lazio | 1.2239 | **+0.194** | 7200 | open (plateau) |
+| Emilia-Romagna | 1.0768 | **+0.311** | 10800 | open (plateau) |
+
+- **FILO2x gap fight:** **15/20 → 18/20** (provisional Modal same-box)
+- **next:** multi-start / construction jump for Lazio+Emilia — extra ILS time alone <0.03 pp/hour late
+- **artifacts:** `Output\nest_ils\` · `Scripts\smoke_ils*.ps1`
+
+### Nest ls=4 multi-start (Lazio + Emilia) — COMPLETE · 0/2 cleared
+
+- **date:** 2026-12-17
+- **why:** long single-start ILS plateaued (Lazio +0.19 · Emilia +0.31 vs FILO2x)
+- **v1:** split ILS per start → Lazio worse (+0.233); reboot mid-run
+- **v2:** construct×5 + 120s probe → one full ILS on champ · topk=2
+
+| inst | gap% | vs Modal FILO2x | champ | result |
+|:-----|-----:|----------------:|------:|:-------|
+| Lazio | 1.2224 | **+0.193** | 2 | not cleared (flat vs prior) |
+| Emilia-Romagna | 1.0495 | **+0.283** | 1 | not cleared (−0.03 vs prior +0.311) |
+
+- **Path A 5 losers:** still **3/5** · FILO2x gap **18/20**
+- **artifacts:** `Output\nest_ils_ms\` · `Scripts\smoke_ils_ms.ps1`
+
+### Nest ls=3 smoke (5 gap losers) — COMPLETE · STOP POLISH
+
+- **date:** 2026-12-16
+- **host:** Nest → WOLF (Ryzen 9 7945HX 16c/32t · 32 GB · `E:\nest\projects\mbm`)
+- **protocol:** sheet knobs × `--ls=3` · `OMP_NUM_THREADS=32` · adjacent_ls=1 on all
+- **vs sheet (pp):** Umbria **+0.020** (worse) · Piemonte **−0.010** · Liguria **−0.015** · Lazio **−0.006** · Emilia **−0.018**
+- **bar:** need ≥**0.05 pp** → **missed** · **stop polish hunting**
+- **artifacts:** `E:\nest\projects\mbm\Output\nest_smoke\` · `Scripts\smoke_ls3.ps1` · `Scripts\build_win.ps1`
+- **also:** Windows `Memory.cpp` (`_WIN32` / psapi); WinLibs MinGW g++ on WOLF
+
 ### Adjacent-bucket LS (`--ls=3`) — CODE LANDED
 
 - **date:** 2026-11-27
-- **why:** R017 + history: CLI α/ρ/topk/ls ≤~0.02 pp; need cross-sector polish ([quality levers](c4e291c0-bbc4-4ed0-9128-ff081b0971b6))
+- **why:** R017 + history: CLI α/ρ/topk/ls ≤~0.02 pp; need cross-sector polish
 - **code:** `Solver.cpp` keeps per-bucket routes; after assembly, even/odd adjacent pairs + wrap-around run existing `process_routes` (relocate/exchange/cross/polish)
 - **gate:** `--ls=3` or env `BPMDS_GLOBAL_LS=1` (ls≤2 unchanged for dual wins)
 - **CLI:** `Command_Line_Args` accepts ls∈{0,1,2,3}
-- **next:** Modal smoke on 5 gap losers with sheet knobs × `ls=3` — promote only if ≥0.05 pp
+- **outcome:** Nest smoke above — polish exhausted
 
 ### R018 — close gap losers (CLI Wave A) — STOPPED
 

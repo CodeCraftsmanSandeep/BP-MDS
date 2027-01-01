@@ -1,0 +1,15 @@
+[bpmds] loading instance (alpha=2, rho=20, topk=2, ls=0)...
+[bpmds] loaded N=6 customers+depot, Q=30 (2.08e-05s)
+[bpmds] solving...
+[bpmds] buckets=180 nonempty=5 max_bucket_size=2 avg_bucket_size=2 threads=8 rho=20 topk=2 ls=0 farthest_seed=0
+[bpmds] progress 1/5 buckets (20.0%) elapsed=0.00s last_bucket=152 size=2
+[bpmds] progress 2/5 buckets (40.0%) elapsed=0.00s last_bucket=124 size=2
+[bpmds] progress 3/5 buckets (60.0%) elapsed=0.01s last_bucket=0 size=2
+[bpmds] progress 4/5 buckets (80.0%) elapsed=0.01s last_bucket=29 size=2
+[bpmds] progress 5/5 buckets (100.0%) elapsed=0.01s last_bucket=178 size=2
+[bpmds] multistart 1/1 construct cost=357.3968 routes=5
+[bpmds] multistart new champion start=0 cost=357.3968
+[bpmds] solve finished in 0.0084s cost=357.3968 routes=5 adjacent_ls=0 ils=0 multistart=1 champ_start=0 mem_delta_mb=0.5312
+[bpmds] verifying...
+[bpmds] writing solution...
+[bpmds] done.
